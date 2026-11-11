@@ -4522,7 +4522,7 @@ class _HopsAppState extends State<HopsApp> with WidgetsBindingObserver {
                 const SizedBox(height: 20),
                 Text("Add Peer Node", style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: colors.primary)),
                 const SizedBox(height: 6),
-                Text("Enter the 6‑character pairing code shown on your classmate's device.", style: TextStyle(fontSize: 13, color: colors.onSurface.withValues(alpha: 0.6))),
+                Text("Type the full code shown on your classmate's device, including the HPS part.", style: TextStyle(fontSize: 13, color: colors.onSurface.withValues(alpha: 0.6))),
                 const SizedBox(height: 24),
                 Text("ENTER PAIRING CODE", style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: colors.primary, letterSpacing: 1.2)),
                 const SizedBox(height: 6),
@@ -4547,12 +4547,18 @@ class _HopsAppState extends State<HopsApp> with WidgetsBindingObserver {
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(backgroundColor: colors.primary, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100))),
                     onPressed: () {
-                      if (_manualIdController.text.length == 11) {
+                      // isCompleteHopId, not length == 11. The formatter
+                      // no longer forces the "HPS" prefix — it groups what
+                      // is typed instead — so eleven characters is no
+                      // longer proof the prefix is right. "ABC-DEF-GHI" is
+                      // also eleven.
+                      if (isCompleteHopId(_manualIdController.text)) {
                         _executeActiveHandshakeVerification(_manualIdController.text.trim());
                         _manualIdController.clear();
                         Navigator.pop(context);
                       } else {
-                        _showToastFeedbackAlert("Code must be fully typed (HPS-XXX-YYY)");
+                        _showToastFeedbackAlert(
+                            "Type the whole code, including HPS — like HPS-4K2-9QW.");
                       }
                     },
                     child: const Text("Connect", style: TextStyle(fontWeight: FontWeight.bold)),
