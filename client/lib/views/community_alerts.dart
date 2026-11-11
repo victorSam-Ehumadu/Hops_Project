@@ -36,6 +36,7 @@ import 'package:client/services/notification_service.dart';
 import 'package:client/services/unread_tracker.dart';
 import 'package:client/widgets/hops_background_pattern.dart';
 import 'package:client/main.dart' show navBarPillHeightNotifier;
+import 'package:client/utils/profanity_filter.dart';
 import 'package:client/utils/report_content.dart';
 // Only ever touched when widget.amAdmin is true (the admin app), but the
 // import is unconditional — Dart has no conditional imports on runtime
@@ -671,6 +672,38 @@ class _CommunityAlertsState extends State<CommunityAlerts> {
     // only case onSendMessage is non-null in practice) — this null check is
     // defensive, not reachable through the normal UI.
     if (text.isEmpty || _isSending || widget.onSendMessage == null) return;
+
+    // REFUSED, not censored, and checked on the WHOLE message before it is
+    // split.
+    //
+    // Three things were wrong with relying on censorProfanity alone, which
+    // the admin send path applies per-part:
+    //
+    //   1. It runs AFTER splitIntoAlertParts, so a word landing across a
+    //      chunk boundary matches neither half and goes out intact.
+    //   2. It deliberately uses the plain word-boundary pattern, so
+    //      "sh1t" is not censored at all — that laxness is correct for
+    //      rewriting text that is going out anyway, and wrong as the only
+    //      gate.
+    //   3. The sender's own copy is built from the RAW text below, so an
+    //      admin saw their original wording and had no idea anything had
+    //      been changed for everyone else.
+    //
+    // An Official Alert is admin-authored and goes to every student in
+    // range unprompted, so silently rewriting it is worse than refusing
+    // it: the admin should know exactly what was broadcast under their
+    // name. containsProfanity is the strict, leetspeak-aware check.
+    if (containsProfanity(text)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+              "That alert contains language Hops doesn't allow. It goes to "
+              "every student nearby under your name — please reword it."),
+          duration: Duration(seconds: 5),
+        ),
+      );
+      return;
+    }
 
     _controller.clear();
 
