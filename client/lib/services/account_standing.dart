@@ -171,10 +171,14 @@ class AccountStandingStore {
     try {
       await Supabase.instance.client
           .rpc('get_my_status', params: {'p_hops_token': token}).maybeSingle();
-      // No exception raised — the account is in good standing. An expired
-      // or unknown token returns an empty result rather than raising, and
-      // that is not a moderation verdict, so it clears any stale block
-      // too.
+      // No exception raised — the account is in good standing.
+      //
+      // Before 0032 this comment read "an expired or unknown token returns
+      // an empty result rather than raising", and clearing on that basis
+      // was the bug: a deleted account produced exactly that empty result,
+      // so the store wiped the verdict and reported ok. Those two cases
+      // now raise and are handled below, so reaching here really does mean
+      // the server confirmed this account is fine.
       await clear();
       return AccountStanding.ok;
     } on PostgrestException catch (e) {
@@ -185,6 +189,31 @@ class AccountStandingStore {
     } catch (_) {
       return null;
     }
+  }
+
+  /// True when the server says this device's session no longer exists or
+  /// has run out.
+  ///
+  /// 0032 made get_my_status RAISE for both, where it used to return an
+  /// empty result. That empty result was indistinguishable from "all
+  /// fine", so [refresh] below read it as AccountStanding.ok and cleared
+  /// any stored verdict — which is why deleting an account left the
+  /// person signed in and using the app.
+  ///
+  /// Two codes rather than one because they mean different things to the
+  /// user: invalid_session is "this account is gone", session_expired is
+  /// "sign in again". Both end the session; only the wording differs.
+  static bool isDeadSession(Object e) {
+    if (e is! PostgrestException) return false;
+    final text = '${e.message} ${e.details ?? ''}';
+    return text.contains('invalid_session') || text.contains('session_expired');
+  }
+
+  /// True specifically for a session that ran out, as opposed to one that
+  /// no longer exists. Used only to pick the message.
+  static bool isExpiredSession(Object e) {
+    if (e is! PostgrestException) return false;
+    return '${e.message} ${e.details ?? ''}'.contains('session_expired');
   }
 
   /// Classifies a Postgrest error as a moderation verdict, or null if it is

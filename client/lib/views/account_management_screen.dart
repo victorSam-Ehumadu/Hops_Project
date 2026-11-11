@@ -141,10 +141,21 @@ Future<void> wipeLocalIdentityAndReturnToGatekeeper(BuildContext context) async 
 ///     on this device, which is the only state where someone could inherit
 ///     another person's threads. `my_hops_id` is left behind precisely so
 ///     that comparison can be made.
+/// Prefs key carrying why the last sign-out happened, for the gatekeeper
+/// to display.
+///
+/// The gatekeeper already explains a BAN or SUSPENSION by reading the
+/// persisted verdict. A session that was deleted or simply expired is not
+/// a verdict, so there is nothing for it to read — and landing on a
+/// sign-in screen with no explanation is exactly what makes a moderation
+/// action look like a broken app. This carries the sentence instead.
+const String kSignOutReasonKey = 'sign_out_reason';
+
 Future<void> endSessionForModeration(
   BuildContext context,
-  AccountStanding standing,
-) async {
+  AccountStanding standing, {
+  String? reason,
+}) async {
   await _silenceIdentityRadio();
   await BluetoothNameGuard.restore();
 
@@ -152,6 +163,9 @@ Future<void> endSessionForModeration(
   // data this is.
   final prefs = await SharedPreferences.getInstance();
   await prefs.remove('saved_hops_token');
+  if (reason != null) {
+    await prefs.setString(kSignOutReasonKey, reason);
+  }
 
   if (!context.mounted) return;
   Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(

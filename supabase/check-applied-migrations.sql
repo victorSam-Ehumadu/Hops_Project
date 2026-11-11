@@ -55,7 +55,7 @@
 --
 -- COVERAGE
 --
--- 0001-0031. Three throwaway scripts used to cover the tail of this range
+-- 0001-0032. Three throwaway scripts used to cover the tail of this range
 -- (check-0023-0024-0025.sql, check-migrations-quick.sql) and were deleted
 -- once this file caught up — two probes that can disagree about the same
 -- database is worse than one that is occasionally behind.
@@ -291,6 +291,12 @@ with probe(seq, migration, applied, evidence) as (
                and indexname = 'profiles_email_lookup_unique'),
     'unique index profiles_email_lookup_unique — without it signup raises '
     'no unique_violation and duplicates are created silently'
+  union all select 39, '0032 sessions expire and dead ones raise',
+    exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+             where n.nspname = 'public' and p.proname = 'get_my_status'
+               and p.prosrc like '%invalid_session%'),
+    'get_my_status raises invalid_session instead of returning empty — '
+    'without this a deleted account stays signed in'
   union all select 38, '0031 drop guard',
     exists (select 1 from pg_event_trigger
              where evtname = 'hops_block_destructive_ddl'),

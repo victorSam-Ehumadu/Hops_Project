@@ -2486,6 +2486,25 @@ class _HopsAppState extends State<HopsApp> with WidgetsBindingObserver {
       //   * The user was dropped at the sign-in page with no explanation
       //     at all, which reads as a broken app rather than a moderation
       //     decision.
+      // A session the server no longer recognises, or one that has run
+      // out. Neither is a moderation verdict, so classify() returns null
+      // for both and the old code simply returned — which is how a
+      // DELETED account carried on working: the row was gone, the poll
+      // came back with nothing to say, and the app shrugged.
+      if (AccountStandingStore.isDeadSession(e)) {
+        if (!mounted) return;
+        await endSessionForModeration(
+          context,
+          AccountStanding.ok,
+          reason: AccountStandingStore.isExpiredSession(e)
+              ? 'Your session has expired — sign in again to carry on. '
+                'Nothing on this device has been deleted.'
+              : 'This account is no longer available. If you did not delete '
+                'it, contact a Hops admin.',
+        );
+        return;
+      }
+
       final standing = AccountStandingStore.classify(e);
       if (standing == null) {
         // Any other Postgrest error: offline or Supabase unreachable, try

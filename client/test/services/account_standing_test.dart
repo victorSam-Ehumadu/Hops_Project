@@ -23,6 +23,54 @@ PostgrestException _suspended({String? detail, String code = '42501'}) =>
         message: 'account_suspended', code: code, details: detail);
 
 void main() {
+  group('a dead session is not a moderation verdict', () {
+    // 0032 made get_my_status raise for these two, where it used to
+    // return an empty result. That empty result was read as "no exception
+    // thrown, therefore fine", so the store cleared any stored verdict —
+    // which is how a DELETED account stayed signed in and using the app.
+    PostgrestException err(String code) =>
+        PostgrestException(message: code, code: '28000');
+
+    test('invalid_session is recognised', () {
+      expect(AccountStandingStore.isDeadSession(err('invalid_session')), isTrue);
+      expect(AccountStandingStore.isExpiredSession(err('invalid_session')),
+          isFalse,
+          reason: 'A deleted account must not be described as an expired '
+              'session — "sign in again" would be the wrong advice.');
+    });
+
+    test('session_expired is recognised, and distinguished', () {
+      expect(AccountStandingStore.isDeadSession(err('session_expired')), isTrue);
+      expect(AccountStandingStore.isExpiredSession(err('session_expired')),
+          isTrue);
+    });
+
+    test('neither is classified as a ban or a suspension', () {
+      // They must NOT be persisted as verdicts: a suspension blocks until
+      // its expiry, and recording an expired session that way would lock
+      // somebody out of an account in perfectly good standing.
+      for (final code in ['invalid_session', 'session_expired']) {
+        expect(AccountStandingStore.classify(err(code)), isNull,
+            reason: '$code must not be treated as a moderation verdict.');
+      }
+    });
+
+    test('a real verdict is NOT mistaken for a dead session', () {
+      // The ordering in the poll checks isDeadSession first, so a false
+      // positive here would sign a banned user out with the wrong message
+      // and never record the ban.
+      for (final code in ['account_banned', 'account_suspended']) {
+        expect(AccountStandingStore.isDeadSession(err(code)), isFalse);
+      }
+    });
+
+    test('an ordinary network failure is neither', () {
+      final offline = PostgrestException(message: 'Failed host lookup');
+      expect(AccountStandingStore.isDeadSession(offline), isFalse);
+      expect(AccountStandingStore.classify(offline), isNull);
+    });
+  });
+
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     AccountStandingStore.instance.resetForTest();

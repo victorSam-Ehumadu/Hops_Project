@@ -11,7 +11,7 @@ import 'package:client/views/email_verification_screen.dart';
 import 'package:client/utils/auth_error_messages.dart';
 import 'package:client/services/account_standing.dart';
 import 'package:client/views/account_management_screen.dart'
-    show discardLocalDataForAccountSwitch;
+    show discardLocalDataForAccountSwitch, kSignOutReasonKey;
 import 'package:client/services/hops_engine.dart' show isReservedUsername;
 import 'package:client/utils/mesh_crypto.dart';
 import 'dart:convert';
@@ -554,6 +554,23 @@ class _HopsRootGatekeeperState extends State<HopsRootGatekeeper> {
   /// because the whole reason it is persisted is that this app spends most
   /// of its life offline.
   Future<void> _explainModerationSignOutIfAny() async {
+    // A one-shot reason from a non-moderation sign-out — a deleted
+    // account, or a session that ran out. Read and CLEARED, so it explains
+    // the sign-out that just happened and not every future visit to this
+    // screen.
+    //
+    // Checked first: if the session was ended because the account no
+    // longer exists, there is no persisted verdict to fall back on, and
+    // without this the user lands here with no explanation at all.
+    final prefs = await SharedPreferences.getInstance();
+    final oneShot = prefs.getString(kSignOutReasonKey);
+    if (oneShot != null) {
+      await prefs.remove(kSignOutReasonKey);
+      if (!mounted) return;
+      setState(() => authEngineStatus = "Err: $oneShot");
+      return;
+    }
+
     final standing = await AccountStandingStore.instance.load();
     if (!mounted || !standing.blocksUse) return;
     setState(() => authEngineStatus = "Err: ${_describeStanding(standing)}");
