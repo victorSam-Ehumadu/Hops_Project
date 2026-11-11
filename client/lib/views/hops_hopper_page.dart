@@ -30,8 +30,6 @@ import 'package:flutter/scheduler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:client/services/carrot_wallet.dart';
 import 'package:client/services/cosmetic_prefs.dart';
-import 'package:client/theme/hopper_skins.dart';
-import 'package:client/views/hops_shop_page.dart';
 import 'package:client/widgets/hops_background_pattern.dart';
 
 enum _RunStatus { ready, countdown, playing, gameOver }
@@ -271,13 +269,6 @@ class _HopsHopperPageState extends State<HopsHopperPage>
       appBar: AppBar(
         title: const Text('Hops Hopper'),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.palette_outlined),
-            tooltip: 'Bunny skin',
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const HopsShopPage()),
-            ),
-          ),
           ValueListenableBuilder<int>(
             valueListenable: CarrotWallet.instance.balance,
             builder: (context, balance, _) => Padding(
@@ -364,21 +355,15 @@ class _HopsHopperPageState extends State<HopsHopperPage>
         angle: tilt,
         // The source art is a solid black silhouette with a transparent
         // background — invisible against a dark theme's dark play-area
-        // fill if left untinted. A purchased Shop skin picks a fixed
-        // color; the free default instead adapts to colors.onSurface
-        // (contrast-safe against surface-ish backgrounds in every theme)
-        // — that adaptive fallback is what fixed the dark-theme
-        // visibility bug, and it's what a player with no skin bought
-        // still gets.
-        child: ValueListenableBuilder<String>(
-          valueListenable: CosmeticPrefs.instance.hopperSkin,
-          builder: (context, skinId, _) {
-            final skinColor = HopperSkinOptions.byId(skinId).color ?? colors.onSurface;
-            return ColorFiltered(
-              colorFilter: ColorFilter.mode(skinColor, BlendMode.srcIn),
-              child: Image.asset('assets/images/hops_bunny.png', fit: BoxFit.contain),
-            );
-          },
+        // fill if left untinted. Tinting to colors.onSurface is
+        // contrast-safe against surface-ish backgrounds in every theme,
+        // which is what fixed the original dark-theme visibility bug.
+        //
+        // Purchasable skins used to recolour this. They were removed; see
+        // the note in hops_shop_page.dart.
+        child: ColorFiltered(
+          colorFilter: ColorFilter.mode(colors.onSurface, BlendMode.srcIn),
+          child: Image.asset('assets/images/hops_bunny.png', fit: BoxFit.contain),
         ),
       ),
     );

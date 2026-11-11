@@ -27,7 +27,6 @@ import 'package:client/services/carrot_wallet.dart';
 import 'package:client/services/cosmetic_prefs.dart';
 import 'package:client/theme/app_theme.dart';
 import 'package:client/theme/radar_icons.dart';
-import 'package:client/theme/hopper_skins.dart';
 import 'package:client/theme/avatar_frames.dart';
 import 'package:client/theme/chat_bubble_skins.dart';
 import 'package:client/theme/wordle_palettes.dart';
@@ -181,7 +180,6 @@ class _HopsShopPageState extends State<HopsShopPage> {
             _wallet.balance,
             _wallet.owned,
             _cosmetics.radarIcon,
-            _cosmetics.hopperSkin,
             _cosmetics.avatarFrame,
             _cosmetics.bubbleSkin,
             _cosmetics.wordlePalette,
@@ -242,23 +240,15 @@ class _HopsShopPageState extends State<HopsShopPage> {
                   onSelect: (o) => _cosmetics.selectRadarIcon(o.id),
                 ),
 
-                _buildSection<HopperSkinOption>(
-                  theme: theme,
-                  colors: colors,
-                  title: 'Hopper Bunny Skins',
-                  subtitle: 'Recolors the Hops Hopper bunny.',
-                  items: HopperSkinOptions.all,
-                  idOf: (o) => o.id,
-                  labelOf: (o) => o.label,
-                  costOf: (o) => o.carrotCost,
-                  previewOf: (o) => Icon(Icons.cruelty_free, size: 30, color: o.color ?? colors.onSurface),
-                  owned: owned,
-                  canAfford: canAfford,
-                  currentId: _cosmetics.hopperSkin.value,
-                  onBuy: (o) => _buyGeneric(o.id, o.carrotCost, o.label),
-                  onSelect: (o) => _cosmetics.selectHopperSkin(o.id),
-                ),
-
+                // The "Hopper Bunny Skins" section was here. Removed on
+                // request — the bunny is a 40px silhouette in a fast
+                // side-scroller, so a recolour was close to invisible in
+                // play, which is a poor thing to charge carrots for.
+                //
+                // Everything it needed is gone with it: HopperSkinOption,
+                // the catalogue, and CosmeticPrefs.hopperSkin. The stored
+                // preference key is deliberately NOT cleared on upgrade;
+                // see the note on _hopperSkinKey.
                 _buildSection<AvatarFrameOption>(
                   theme: theme,
                   colors: colors,

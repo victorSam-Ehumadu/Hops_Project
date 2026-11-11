@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:client/widgets/hops_card.dart';
 import 'package:client/widgets/hops_background_pattern.dart';
 
-class TermsScreen extends StatelessWidget {
+class TermsScreen extends StatefulWidget {
   const TermsScreen({super.key});
 
   static const String termsText = '''
@@ -232,29 +232,174 @@ If you do not agree, you must discontinue use of the application immediately.
 ''';
 
   @override
+  State<TermsScreen> createState() => _TermsScreenState();
+}
+
+class _TermsScreenState extends State<TermsScreen> {
+  final TextEditingController _searchController = TextEditingController();
+
+  /// Whether the search field has replaced the title.
+  bool _searching = false;
+
+  /// Lowercased search terms, split on whitespace.
+  ///
+  /// Split rather than matched as one phrase so "data privacy" finds a
+  /// section mentioning both even if the two words are paragraphs apart —
+  /// which is how people actually search a document they have not read.
+  /// All terms must appear (AND), or a second word would widen the results
+  /// instead of narrowing them, which is the opposite of what typing more
+  /// is meant to do.
+  List<String> _terms = const [];
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _onQueryChanged(String raw) {
+    setState(() {
+      _terms = raw
+          .toLowerCase()
+          .split(RegExp(r'\s+'))
+          .where((t) => t.isNotEmpty)
+          .toList(growable: false);
+    });
+  }
+
+  void _closeSearch() {
+    setState(() {
+      _searching = false;
+      _searchController.clear();
+      _terms = const [];
+    });
+  }
+
+  /// True if every search term appears somewhere in [section].
+  bool _matches(_TermsSection section) {
+    if (_terms.isEmpty) return true;
+    final haystack =
+        '${section.number} ${section.title} ${section.lines.join(' ')}'
+            .toLowerCase();
+    return _terms.every(haystack.contains);
+  }
+
+  /// [text] as spans, with every search term highlighted.
+  ///
+  /// Scans for the earliest match of ANY term at each position, so
+  /// overlapping terms cannot double-highlight or skip text. Returns a
+  /// single plain span when nothing is being searched, which keeps the
+  /// no-search case identical to what it rendered before.
+  TextSpan _highlight(String text, TextStyle base, ColorScheme colors) {
+    if (_terms.isEmpty) return TextSpan(text: text, style: base);
+
+    final lower = text.toLowerCase();
+    final spans = <TextSpan>[];
+    var i = 0;
+    while (i < text.length) {
+      int at = -1;
+      int len = 0;
+      for (final t in _terms) {
+        final found = lower.indexOf(t, i);
+        if (found >= 0 && (at < 0 || found < at)) {
+          at = found;
+          len = t.length;
+        }
+      }
+      if (at < 0) {
+        spans.add(TextSpan(text: text.substring(i), style: base));
+        break;
+      }
+      if (at > i) {
+        spans.add(TextSpan(text: text.substring(i, at), style: base));
+      }
+      spans.add(TextSpan(
+        text: text.substring(at, at + len),
+        style: base.copyWith(
+          backgroundColor: colors.primary.withValues(alpha: 0.28),
+          fontWeight: FontWeight.bold,
+          color: colors.onSurface,
+        ),
+      ));
+      i = at + len;
+    }
+    return TextSpan(children: spans);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final parsed = _parseTerms(termsText);
+    final parsed = _parseTerms(TermsScreen.termsText);
+    final sections = parsed.sections.where(_matches).toList(growable: false);
+    final searchingNow = _terms.isNotEmpty;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          'Terms and Conditions',
-          style: TextStyle(color: colors.primary, fontWeight: FontWeight.bold),
-        ),
+        title: _searching
+            ? TextField(
+                controller: _searchController,
+                autofocus: true,
+                onChanged: _onQueryChanged,
+                textInputAction: TextInputAction.search,
+                style: TextStyle(color: colors.onSurface, fontSize: 16),
+                decoration: InputDecoration(
+                  hintText: 'Search the terms…',
+                  hintStyle: TextStyle(
+                      color: colors.onSurface.withValues(alpha: 0.4),
+                      fontSize: 16),
+                  border: InputBorder.none,
+                ),
+              )
+            : Text(
+                'Terms and Conditions',
+                style: TextStyle(
+                    color: colors.primary, fontWeight: FontWeight.bold),
+              ),
         backgroundColor: Colors.transparent,
         elevation: 0,
         foregroundColor: colors.primary,
+        actions: [
+          IconButton(
+            icon: Icon(_searching ? Icons.close : Icons.search),
+            tooltip: _searching ? 'Close search' : 'Search the terms',
+            onPressed: () {
+              if (_searching) {
+                _closeSearch();
+              } else {
+                setState(() => _searching = true);
+              }
+            },
+          ),
+        ],
       ),
       body: HopsBackgroundPattern(
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            if (searchingNow)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(
+                  sections.isEmpty
+                      ? 'No sections mention that.'
+                      : '${sections.length} of ${parsed.sections.length} sections mention that.',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: sections.isEmpty ? colors.error : colors.primary,
+                  ),
+                ),
+              ),
             // Intro banner — separate from the numbered sections so the
             // "here's what you're agreeing to" framing reads before the
             // itemized detail rather than blending into section 1.
-            HopsCard(
+            //
+            // Stands aside during a search: it can never match one, and
+            // leaving it in place would push the first actual result off
+            // the bottom of the screen.
+            if (!searchingNow)
+              HopsCard(
               radius: 20,
               padding: const EdgeInsets.all(18),
               child: Column(
@@ -288,8 +433,8 @@ If you do not agree, you must discontinue use of the application immediately.
                 ],
               ),
             ),
-            const SizedBox(height: 12),
-            for (final section in parsed.sections) ...[
+            if (!searchingNow) const SizedBox(height: 12),
+            for (final section in sections) ...[
               HopsCard(
                 radius: 20,
                 padding: const EdgeInsets.all(18),
@@ -320,12 +465,15 @@ If you do not agree, you must discontinue use of the application immediately.
                         Expanded(
                           child: Padding(
                             padding: const EdgeInsets.only(top: 3),
-                            child: Text(
-                              section.title,
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.bold,
-                                color: colors.primary,
+                            child: Text.rich(
+                              _highlight(
+                                section.title,
+                                TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.bold,
+                                  color: colors.primary,
+                                ),
+                                colors,
                               ),
                             ),
                           ),
@@ -336,12 +484,15 @@ If you do not agree, you must discontinue use of the application immediately.
                     for (final line in section.lines)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 6),
-                        child: Text(
-                          line,
-                          style: TextStyle(
-                            fontSize: 13,
-                            height: 1.5,
-                            color: colors.onSurface.withValues(alpha: 0.75),
+                        child: Text.rich(
+                          _highlight(
+                            line,
+                            TextStyle(
+                              fontSize: 13,
+                              height: 1.5,
+                              color: colors.onSurface.withValues(alpha: 0.75),
+                            ),
+                            colors,
                           ),
                         ),
                       ),

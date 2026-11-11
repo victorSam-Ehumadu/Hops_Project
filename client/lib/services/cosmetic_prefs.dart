@@ -1,7 +1,7 @@
 // lib/services/cosmetic_prefs.dart
 //
 // Holds which cosmetic is currently SELECTED in each Hops Shop category
-// (radar icon, Hopper skin, avatar frame, chat bubble skin, Wordle
+// (radar icon, avatar frame, chat bubble skin, Wordle
 // palette, username flair, notification ping sound). This is deliberately
 // separate from CarrotWallet.owned (services/carrot_wallet.dart): owned is
 // "what have I unlocked", this is "which unlocked one is active right
@@ -27,7 +27,11 @@ class CosmeticPrefs {
   static final CosmeticPrefs instance = CosmeticPrefs._();
 
   static const _radarIconKey = 'cosmetic_radar_icon_v1';
-  static const _hopperSkinKey = 'cosmetic_hopper_skin_v1';
+  // 'cosmetic_hopper_skin_v1' was the Hopper skin. The cosmetic is
+  // gone; the key is named here and nowhere else so nobody reuses
+  // the string for something unrelated and inherits a stale value
+  // from a device that had one selected. Not cleared on upgrade:
+  // reading it is what would matter, and nothing reads it now.
   static const _avatarFrameKey = 'cosmetic_avatar_frame_v1';
   static const _bubbleSkinKey = 'cosmetic_bubble_skin_v1';
   static const _wordlePaletteKey = 'cosmetic_wordle_palette_v1';
@@ -43,7 +47,6 @@ class CosmeticPrefs {
   // here rather than importing every catalog, so this file stays a leaf
   // dependency importable from anywhere without a big import fan-out.
   final ValueNotifier<String> radarIcon = ValueNotifier<String>('radar:dot');
-  final ValueNotifier<String> hopperSkin = ValueNotifier<String>('hopper:default');
   final ValueNotifier<String> avatarFrame = ValueNotifier<String>('frame:none');
   final ValueNotifier<String> bubbleSkin = ValueNotifier<String>('bubble:default');
   final ValueNotifier<String> wordlePalette = ValueNotifier<String>('wordle:classic');
@@ -73,7 +76,6 @@ class CosmeticPrefs {
     _loaded = true;
     final prefs = await SharedPreferences.getInstance();
     radarIcon.value = prefs.getString(_radarIconKey) ?? radarIcon.value;
-    hopperSkin.value = prefs.getString(_hopperSkinKey) ?? hopperSkin.value;
     avatarFrame.value = prefs.getString(_avatarFrameKey) ?? avatarFrame.value;
     bubbleSkin.value = prefs.getString(_bubbleSkinKey) ?? bubbleSkin.value;
     wordlePalette.value = prefs.getString(_wordlePaletteKey) ?? wordlePalette.value;
@@ -92,7 +94,6 @@ class CosmeticPrefs {
   }
 
   Future<void> selectRadarIcon(String id) => _set(radarIcon, _radarIconKey, id);
-  Future<void> selectHopperSkin(String id) => _set(hopperSkin, _hopperSkinKey, id);
   Future<void> selectAvatarFrame(String id) => _set(avatarFrame, _avatarFrameKey, id);
   Future<void> selectBubbleSkin(String id) => _set(bubbleSkin, _bubbleSkinKey, id);
   Future<void> selectWordlePalette(String id) => _set(wordlePalette, _wordlePaletteKey, id);
