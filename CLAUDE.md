@@ -131,7 +131,7 @@ flutter build windows                  # Windows desktop build
 # P91nalsAaHPslLS5KUFSFjUWAkE9aABIiYb2OxfJaMS9baSQ#fIge7ZKQrr9F_FfnlQViInVd5PURFj-zx5bi533xoFQ
 ```
 
-`flutter test` passes: **439 tests**, all green. The default counter-app `widget_test.dart` that
+`flutter test` passes: **441 tests**, all green. The default counter-app `widget_test.dart` that
 used to break the run has been deleted. Treat a failure as a real regression.
 
 What is and isn't covered, so you know what a green run actually proves:
@@ -364,7 +364,15 @@ lives in `lib/views/hops_app.dart` (`_HopsAppState`):
   chunks (chunkInfo packs 3 bits of index) a 256-byte RSA-2048 signature needs 32 bytes per
   chunk, more than the whole budget even with an empty name. `_startSignatureCycle` now checks
   and skips, leaving the alert on the air unsigned — an unsigned flare that arrives beats a
-  verifiable one that never transmits. A name of ~22 characters already fills the
+  verifiable one that never transmits.
+  **This bit TWICE.** The personal flare in `hops_app.dart` was fixed 5 Nov; the admin's
+  Official Alert in `official_alert_service.dart` was left cycling signatures and stayed
+  broken until 9 Nov. `ADM:Victor:fire` is the same 15 bytes leaving the same 7, and because
+  that service stops the running advertisement before starting the next, it took the alert
+  **off the air** a second after it went up — the student app simply never sounded one, with
+  nothing on either side saying why. Both senders now check before cycling, and both drop
+  over-large manufacturer data rather than sending it. If a third sender is ever added,
+  check it too. A name of ~22 characters already fills the
   scan response on its own, which is why seed chunks alongside a handshake name could never
   work (see "Naming a Radar dot"). There is
   only **one** manufacturer-data slot per advertisement, so these are mutually exclusive by

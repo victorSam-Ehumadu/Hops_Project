@@ -193,6 +193,37 @@ void main() {
               'returns true the arithmetic has drifted back.');
     });
 
+    test('an ADMIN Official Alert cannot carry a signature either', () {
+      // The flare was fixed in hops_app.dart and the ADMIN sender was
+      // left with the same bug — official_alert_service.dart went on
+      // cycling signature chunks, re-advertising every 1.2s with a packet
+      // the radio rejects WHOLE. Because that path stops the current
+      // advertisement before starting the next, it did not merely fail to
+      // add a signature: it took the alert itself off the air about a
+      // second after it went up, so the student app never sounded it.
+      //
+      // Same arithmetic, different prefix. Pinned separately because
+      // fixing one sender and not the other is exactly what happened.
+      const name = 'ADM:Victor:fire';
+      expect(utf8.encode(name).length, 15);
+      const chunkPayload = 2 + kFlareSigChunkBudgetBytes;
+      expect(advertisementManufacturerPayloadBudget(name), 7);
+      expect(manufacturerPayloadFitsWithName(name, chunkPayload), isFalse,
+          reason: 'If this returns true, official_alert_service will start '
+              'cycling signatures again and silently kill the alert.');
+    });
+
+    test('no realistic Official Alert name leaves room for a chunk', () {
+      // Even the shortest plausible alert — a 1-character admin tag and a
+      // 1-character reason — has no room. There is no "short enough"
+      // alert for which signing becomes safe.
+      const chunkPayload = 2 + kFlareSigChunkBudgetBytes;
+      for (final name in ['ADM:a:b', 'ADM:admin:fire', 'ADM:Victor:lockdown']) {
+        expect(manufacturerPayloadFitsWithName(name, chunkPayload), isFalse,
+            reason: '"$name" must not be allowed to carry a signature.');
+      }
+    });
+
     test('a flare signature cannot fit beside ANY usable flare name', () {
       // 8 chunks is the hard ceiling (chunkInfo packs 3 bits of index), and
       // an RSA-2048 signature is 256 bytes, so a chunk would have to carry

@@ -42,11 +42,29 @@ class OfficialAlertService {
     ManufacturerData? manufacturerData,
     bool manufacturerDataInScanResponse = false,
   }) async {
+    // Manufacturer data is DROPPED if it will not fit beside the name,
+    // rather than being sent and failing the whole packet.
+    //
+    // An over-full advertisement is rejected whole, and this method stops
+    // the previous one before starting the next — so an oversized extra
+    // does not merely fail to add anything, it takes the alert that was
+    // already on the air down with it. hops_app.dart's _advertiseWithName
+    // learned this the hard way with Emergency Flares; same rule here.
+    var mfg = manufacturerData;
+    if (mfg != null &&
+        !manufacturerPayloadFitsWithName(localName, mfg.data.length)) {
+      debugPrint('OfficialAlert: dropping ${mfg.data.length}B of '
+          'manufacturer data — only '
+          '${advertisementManufacturerPayloadBudget(localName)}B fit beside '
+          '"$localName". Advertising the name alone.');
+      mfg = null;
+      manufacturerDataInScanResponse = false;
+    }
     await BlePeripheral.stopAdvertising();
     await BlePeripheral.startAdvertising(
       localName: localName,
       services: [HOPS_SERVICE_UUID], // always tagged so the campus BLE filter picks it up
-      manufacturerData: manufacturerData,
+      manufacturerData: mfg,
       addManufacturerDataInScanResponse: manufacturerDataInScanResponse,
     );
   }
@@ -118,6 +136,32 @@ class OfficialAlertService {
       if (privateKeyStr == null) return; // nothing to sign with
       final privateKey = RSAPrivateKey.fromString(privateKeyStr);
       final signature = privateKey.createSHA256Signature(Uint8List.fromList(utf8.encode(advName)));
+
+      // CHECK BEFORE CYCLING, not per attempt.
+      //
+      // "ADM:Victor:fire" is 15 bytes, leaving 26 - 15 - 4 = 7 for
+      // manufacturer data, and one chunk wants 2 + kFlareSigChunkBudgetBytes
+      // (~20). It cannot fit, and it cannot be made to: at 8 chunks the
+      // 3-bit index caps a 256-byte RSA-2048 signature at 32 bytes per
+      // chunk, more than the whole budget even with an empty name.
+      //
+      // Without this the cycle ran anyway — re-advertising every 1.2s
+      // with a packet the radio rejects whole — which took the alert
+      // itself off the air a second after it went up. The student app
+      // never sounded it, and nothing on the admin side said why.
+      //
+      // An unsigned alert that arrives beats a verifiable one that never
+      // transmits: receivers show it immediately and only downgrade on a
+      // signature that arrives and FAILS, never on one that is absent.
+      const chunkPayloadBytes = 2 + kFlareSigChunkBudgetBytes;
+      if (!manufacturerPayloadFitsWithName(advName, chunkPayloadBytes)) {
+        debugPrint('OfficialAlert: skipping signature — a '
+            '${chunkPayloadBytes}B chunk does not fit beside the '
+            '${utf8.encode(advName).length}B name "$advName" (budget '
+            '${advertisementManufacturerPayloadBudget(advName)}). The alert '
+            'stays on the air unsigned.');
+        return;
+      }
 
       final chunks = <List<int>>[];
       for (var i = 0; i < signature.length; i += kFlareSigChunkBudgetBytes) {
