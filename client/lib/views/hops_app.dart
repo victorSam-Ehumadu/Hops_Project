@@ -6,7 +6,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:ble_peripheral/ble_peripheral.dart';
-import 'package:uuid/uuid.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:crypton/crypton.dart';
@@ -3003,8 +3002,22 @@ class _HopsAppState extends State<HopsApp> with WidgetsBindingObserver {
           final parts = name.substring(4).split(":");
           if (parts.length == 2 && parts[0] == _activePairingCode) {
             final user = parts[1];
-            if (!localActiveContacts.any((c) => c['username'] == user)) {
-              await _writeContactLogToDatabase(user, "Mutual pairing via code");
+            // Registered as a friend, NOT by writing a fake chat message.
+            //
+            // This used to insert "Mutual pairing via code" into the
+            // messages table, which is why it showed up as a message in
+            // the thread and as the contact's last-message preview. It was
+            // never something either person said.
+            //
+            // It could not simply be deleted: the contacts tray is built
+            // from message threads plus _addedFriends, and the pairing
+            // paths never touched _addedFriends — so the fake message was
+            // the only thing making a paired contact appear at all.
+            // Adding them the same way the FR:/FA: handshake does gives
+            // the tray its "Connected" row with no invented message.
+            if (!_addedFriends.contains(user)) {
+              _addedFriends.add(user);
+              await _refreshContactsTrayList();
             }
           }
         }
@@ -3376,7 +3389,11 @@ class _HopsAppState extends State<HopsApp> with WidgetsBindingObserver {
         return;
       }
 
-      await _writeContactLogToDatabase(remoteUsername, "Mutual pairing via code");
+      // See the ACK: branch above — friend, not a fabricated message.
+      if (!_addedFriends.contains(remoteUsername)) {
+        _addedFriends.add(remoteUsername);
+        await _refreshContactsTrayList();
+      }
       await _sendAck(code);
       _showToastFeedbackAlert("Connected with $remoteUsername!");
       await _startContinuousScan();
@@ -3476,20 +3493,6 @@ class _HopsAppState extends State<HopsApp> with WidgetsBindingObserver {
       localActiveContacts = ordered;
       _contactSeeds = seeds;
     });
-  }
-
-  Future<void> _writeContactLogToDatabase(String peerName, String text) async {
-    final outgoingPayload = {
-      DatabaseHelper.columnId: const Uuid().v4(),
-      DatabaseHelper.columnMessage: text,
-      DatabaseHelper.columnSenderId: peerName,
-      DatabaseHelper.columnPeerId: peerName,
-      DatabaseHelper.columnIsForMe: 1,
-      DatabaseHelper.columnNeedsRelay: 0,
-      DatabaseHelper.columnTimestamp: DateTime.now().millisecondsSinceEpoch,
-    };
-    await DatabaseHelper.instance.insertMessage(outgoingPayload);
-    await _refreshContactsTrayList();
   }
 
   // Shared by both places a contact can be deleted from: the profile card
