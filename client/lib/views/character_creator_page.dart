@@ -93,12 +93,34 @@ class _CharacterCreatorPageState extends State<CharacterCreatorPage> {
   }) async {
     final alreadyOwned = cost == null || _wallet.owns(id);
     if (!alreadyOwned) {
+      // Confirmed, because this spends carrots and the only way back is
+      // earning them again. The Shop's own sections do not ask, but there
+      // a Buy button is unmistakably a Buy button; here the whole tile is
+      // tappable and reads as "preview this".
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text('Unlock $label?'),
+          content: Text('This costs $cost 🥕 and is yours for good.'),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Cancel')),
+            FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('Unlock')),
+          ],
+        ),
+      );
+      if (confirmed != true) return;
       final ok = await _wallet.purchase(id, cost);
       if (!ok) {
         _toast("Not enough carrots — you need $cost 🥕.");
         return;
       }
+      _toast("Unlocked $label!");
     }
+    if (!mounted) return;
     setState(apply);
   }
 
@@ -321,10 +343,43 @@ class _CharacterCreatorPageState extends State<CharacterCreatorPage> {
                         child: Opacity(opacity: isOwned ? 1.0 : 0.5, child: previewOf(item)),
                       ),
                       const SizedBox(height: 4),
+                      // Locked parts get a real Buy button rather than just
+                      // a price caption.
+                      //
+                      // Tapping the tile already bought the item — _pick
+                      // purchases then applies — so carrots were spent as a
+                      // side effect of what looks like "try this on". The
+                      // price was shown, but as a label, and nothing about
+                      // a greyed-out circle says "tapping me will charge
+                      // you". Spending should be the thing you deliberately
+                      // pressed.
+                      //
+                      // The tile stays tappable: it routes through the same
+                      // _pick, so the button changes what the screen SAYS,
+                      // not what it does.
+                      if (!isOwned)
+                        SizedBox(
+                          width: 64,
+                          height: 24,
+                          child: FilledButton(
+                            onPressed: () => onTap(item),
+                            style: FilledButton.styleFrom(
+                              padding: EdgeInsets.zero,
+                              backgroundColor: colors.primary,
+                              foregroundColor: Colors.white,
+                              textStyle: const TextStyle(
+                                  fontSize: 10, fontWeight: FontWeight.bold),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(100)),
+                            ),
+                            child: Text('🥕 $cost'),
+                          ),
+                        )
+                      else
                       SizedBox(
                         width: 64,
                         child: Text(
-                          isOwned ? labelOf(item) : '🥕 $cost',
+                          labelOf(item),
                           textAlign: TextAlign.center,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

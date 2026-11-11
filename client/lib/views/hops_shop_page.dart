@@ -83,9 +83,38 @@ class _HopsShopPageState extends State<HopsShopPage> {
   }
 
   // ── Generic buy/select flow shared by every non-theme category below ──
-  Future<void> _buyGeneric(String id, int? cost, String label) async {
-    final ok = await _wallet.purchase(id, cost ?? 0);
-    _toast(ok ? "Unlocked $label!" : "Not enough carrots — you need $cost 🥕.");
+  /// Buys a cosmetic AND puts it on.
+  ///
+  /// [applyIt] is what makes this worth a comment. Buying used to only
+  /// record the purchase, which flipped the card from "Buy" to "Select" —
+  /// so the thing you had just paid carrots for did nothing until you
+  /// noticed the card had changed and tapped it a second time. Every
+  /// report of this was the same shape: "I bought a bunny skin and the
+  /// bunny didn't change."
+  ///
+  /// Nothing is lost by selecting straight away: every one of these is a
+  /// pure appearance choice, instantly switchable, and the previously
+  /// selected item stays owned. Wanting to own one without wearing it is
+  /// the rare case, and it costs one tap to switch back.
+  /// Returns true once [id] is owned — whether it was just bought or was
+  /// owned already. The caller equips it on true; see _buildSection.
+  Future<bool> _buyGeneric(String id, int? cost, String label) async {
+    // ALREADY-OWNED IS NOT A FAILURE, and telling these apart matters.
+    //
+    // CarrotWallet.purchase returns false for two completely different
+    // reasons: you cannot afford it, or you already own it. The old code
+    // treated both as failure and said "Not enough carrots — you need 15"
+    // about an item already paid for, which is both wrong and alarming.
+    // Worse, nothing was equipped either, so the tap did nothing visible
+    // at all.
+    final alreadyOwned = _wallet.owned.value.contains(id);
+    final ok = alreadyOwned || await _wallet.purchase(id, cost ?? 0);
+    if (!ok) {
+      _toast("Not enough carrots — you need $cost 🥕.");
+      return false;
+    }
+    _toast(alreadyOwned ? "Equipped $label." : "Unlocked $label — now equipped.");
+    return true;
   }
 
   Future<void> _previewSound(PingSoundOption option) async {
@@ -474,7 +503,7 @@ class _HopsShopPageState extends State<HopsShopPage> {
     required Set<String> owned,
     required bool Function(int? cost) canAfford,
     required String? currentId,
-    required Future<void> Function(T) onBuy,
+    required Future<bool> Function(T) onBuy,
     required Future<void> Function(T) onSelect,
     String selectLabel = 'Select',
   }) {
@@ -505,7 +534,15 @@ class _HopsShopPageState extends State<HopsShopPage> {
                   canAfford: canAfford(cost),
                   cost: cost,
                   selectLabel: selectLabel,
-                  onBuy: () => onBuy(item),
+                  // Buying equips it. Paying carrots for a skin and then
+                  // having to notice the card changed to "Select" and tap
+                  // again is how somebody ends up reporting that they
+                  // "bought one and nothing changed". Nothing is lost:
+                  // every item here is a pure appearance choice, the
+                  // previous one stays owned, and switching back is a tap.
+                  onBuy: () async {
+                    if (await onBuy(item)) await onSelect(item);
+                  },
                   onSelect: () => onSelect(item),
                 );
               },
