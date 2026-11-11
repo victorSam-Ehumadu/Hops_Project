@@ -55,7 +55,7 @@
 --
 -- COVERAGE
 --
--- 0001-0028. Three throwaway scripts used to cover the tail of this range
+-- 0001-0031. Three throwaway scripts used to cover the tail of this range
 -- (check-0023-0024-0025.sql, check-migrations-quick.sql) and were deleted
 -- once this file caught up — two probes that can disagree about the same
 -- database is worse than one that is occasionally behind.
@@ -285,6 +285,16 @@ with probe(seq, migration, applied, evidence) as (
                and tgname = 'profiles_sync_email_plaintext'),
     'trigger profiles_sync_email_plaintext — without it, NEW signups get a '
     'null email and the verification code cannot be sent'
+  union all select 37, '0030 one account per email',
+    exists (select 1 from pg_indexes
+             where schemaname = 'public'
+               and indexname = 'profiles_email_lookup_unique'),
+    'unique index profiles_email_lookup_unique — without it signup raises '
+    'no unique_violation and duplicates are created silently'
+  union all select 38, '0031 drop guard',
+    exists (select 1 from pg_event_trigger
+             where evtname = 'hops_block_destructive_ddl'),
+    'event trigger refusing DROP TABLE / DROP COLUMN in public'
   union all select 36, '0028 every account has an address',
     not exists (select 1 from public.profiles where email is null),
     'no profile with a null email (a null one cannot be emailed at all)'
