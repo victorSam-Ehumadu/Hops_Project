@@ -43,16 +43,59 @@ void main() {
     });
   });
 
+  group('the student number itself', () {
+    test('must be exactly 9 digits', () {
+      expect(validateAccountEmail('402123456$kInstitutionalEmailDomain'), isNull);
+      // Eight and ten are both refused — an exact length, not a minimum,
+      // because the local part IS the student number.
+      expect(validateAccountEmail('40212345$kInstitutionalEmailDomain'), isNotNull);
+      expect(validateAccountEmail('4021234567$kInstitutionalEmailDomain'), isNotNull);
+    });
+
+    test('must be digits only', () {
+      expect(validateAccountEmail('40212345a$kInstitutionalEmailDomain'), isNotNull);
+      expect(validateAccountEmail('victor.sam$kInstitutionalEmailDomain'), isNotNull);
+    });
+
+    test('a non-numeric address is told about the SHAPE, not the year', () {
+      // "victor@..." starts with "vic", which is not an allowed prefix —
+      // but telling somebody their intake year is wrong when they have
+      // typed a name is a confusing thing to say. Shape is checked first.
+      final err = validateAccountEmail('victor$kInstitutionalEmailDomain')!;
+      expect(err, contains('9 digits'));
+      expect(err, isNot(contains('starting')));
+    });
+
+    test('the right length but a wrong prefix still complains about the year',
+        () {
+      final err = validateAccountEmail('399123456$kInstitutionalEmailDomain')!;
+      expect(err, contains('399'));
+      expect(err, isNot(contains('9 digits')));
+    });
+
+    test('kStudentNumberLength is what the rule actually enforces', () {
+      // Guards the drift where the constant changes but the check, or the
+      // message, keeps the old number.
+      final number = '402'.padRight(kStudentNumberLength, '0');
+      expect(number.length, kStudentNumberLength);
+      expect(validateAccountEmail('$number$kInstitutionalEmailDomain'), isNull);
+
+      final tooShort = number.substring(1);
+      expect(validateAccountEmail('$tooShort$kInstitutionalEmailDomain'),
+          isNotNull);
+    });
+  });
+
   group('student number prefixes at signup', () {
     test('an allowed prefix on the institutional domain passes', () {
       for (final p in kAllowedStudentNumberPrefixes) {
-        expect(validateAccountEmail('${p}12345$kInstitutionalEmailDomain'), isNull,
+        expect(validateAccountEmail('${p}123456$kInstitutionalEmailDomain'), isNull,
             reason: 'prefix $p should be accepted');
       }
     });
 
     test('a wrong prefix is refused, and the message says so', () {
-      final err = validateAccountEmail('39912345$kInstitutionalEmailDomain');
+      final err = validateAccountEmail('399123456$kInstitutionalEmailDomain');
       expect(err, isNotNull);
       // The complaint must be about the PREFIX, not the domain — the
       // domain is correct here, and telling them otherwise sends them
@@ -62,7 +105,7 @@ void main() {
     });
 
     test('the wrong domain is still reported as a domain problem', () {
-      final err = validateAccountEmail('40212345@gmail.com');
+      final err = validateAccountEmail('402123456@gmail.com');
       expect(err, isNotNull);
       expect(err, contains(kInstitutionalEmailDomain));
     });
@@ -78,7 +121,7 @@ void main() {
     test('the wording lists exactly the prefixes that are enforced', () {
       // Guards the drift where a prefix is added to the list but the
       // message still names the old set.
-      final err = validateAccountEmail('39912345$kInstitutionalEmailDomain')!;
+      final err = validateAccountEmail('399123456$kInstitutionalEmailDomain')!;
       for (final p in kAllowedStudentNumberPrefixes) {
         expect(err, contains(p));
       }
@@ -277,13 +320,13 @@ void main() {
 
   group('validateAccountEmail (institutional domain)', () {
     test('accepts a Richfield student address', () {
-      expect(validateAccountEmail('40212345@my.richfield.ac.za'), isNull);
+      expect(validateAccountEmail('402123456@my.richfield.ac.za'), isNull);
     });
 
     test('accepts it case-insensitively', () {
       // Signup lowercases before storing, so rejecting on case here would
       // refuse an address the server would happily accept.
-      expect(validateAccountEmail('40212345@My.Richfield.AC.ZA'), isNull);
+      expect(validateAccountEmail('402123456@My.Richfield.AC.ZA'), isNull);
     });
 
     test('rejects an outside domain', () {

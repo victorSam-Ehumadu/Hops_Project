@@ -118,10 +118,23 @@ String? validateAccountEmail(String email) {
     // rather than being told their domain is wrong.
     final localPart =
         trimmed.substring(0, trimmed.length - kInstitutionalEmailDomain.length);
+
+    // Shape first, then cohort. A student number is exactly
+    // kStudentNumberLength digits and nothing else — checking the length
+    // and the character set before the prefix means "vic@..." is told its
+    // address is not a student number, rather than being told its first
+    // three characters are the wrong intake year, which would be a
+    // confusing thing to say about a name.
+    if (localPart.length != kStudentNumberLength ||
+        !RegExp(r'^[0-9]+$').hasMatch(localPart)) {
+      return "Use your student number — exactly $kStudentNumberLength digits "
+          "before the @, like 40212345$kInstitutionalEmailDomain.";
+    }
+
     if (!kAllowedStudentNumberPrefixes.any(localPart.startsWith)) {
       return "Hops is open to student numbers starting "
           "${_prefixesInWords()}. Yours starts with "
-          "\"${localPart.length >= 3 ? localPart.substring(0, 3) : localPart}\".";
+          "\"${localPart.substring(0, 3)}\".";
     }
     return null;
   }
@@ -129,6 +142,16 @@ String? validateAccountEmail(String email) {
   return "Use your Richfield student email "
       "(ending in $kInstitutionalEmailDomain) to create a Hops account.";
 }
+
+/// Digits in a Richfield student number, and therefore in the part of an
+/// institutional address before the '@'.
+///
+/// Enforced as an exact length, not a minimum: the local part of these
+/// addresses IS the student number, so anything longer or shorter is not
+/// one. Checked before [kAllowedStudentNumberPrefixes] so a non-numeric
+/// local part is told what the address should look like rather than being
+/// told its intake year is wrong.
+const int kStudentNumberLength = 9;
 
 /// Student-number prefixes allowed to sign up.
 ///
