@@ -153,14 +153,33 @@ class _HopsRootGatekeeperState extends State<HopsRootGatekeeper> {
       setState(() => authEngineStatus = "Registration Complete!");
 
       if (mounted) {
-        // Suggested-form email verification: send the code and offer to
-        // confirm it right away, but this is skippable (see
-        // EmailVerificationScreen's header comment) — either way, signup
-        // continues on to the usual terms/walkthrough flow afterward.
-        await Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => EmailVerificationScreen(email: email.trim())),
+        // Verification is now a GATE, not a suggestion.
+        //
+        // It used to push this screen, ignore the result, and continue to
+        // terms regardless — so backing out of the code screen landed you
+        // in the app with an unverified address. Worse, the account was
+        // already created by this point, so you could also back out,
+        // sign in with the details you had just typed, and never verify
+        // at all. The verification step existed and enforced nothing.
+        //
+        // The screen pops true only on a confirmed code.
+        final verified = await Navigator.of(context).push<bool>(
+          MaterialPageRoute(
+            builder: (_) => EmailVerificationScreen(email: email.trim()),
+          ),
         );
-        if (mounted) _showTermsAcceptanceDialog(username);
+        if (!mounted) return;
+        if (verified != true) {
+          // Back to the registration form, not onward into the app. The
+          // account exists, so say so plainly rather than letting them
+          // wonder whether signing up worked — and point at the way back
+          // in, which is signing in and finishing the code.
+          setState(() => authEngineStatus =
+              "Account created, but not verified. Sign in to finish — "
+              "we'll ask for the code again.");
+          return;
+        }
+        _showTermsAcceptanceDialog(username);
       }
     } on PostgrestException catch (e) {
       debugPrint("❌ SIGNUP EXCEPTION: ${e.message}");
@@ -294,6 +313,38 @@ class _HopsRootGatekeeperState extends State<HopsRootGatekeeper> {
       }
 
       setState(() => authEngineStatus = "Session Secured!");
+
+      if (!mounted) return;
+
+      // The other half of the gate. Signup creates the account before the
+      // code is entered, so an unverified account can always reach this
+      // point — by backing out of signup, or by force-closing mid-way.
+      // Blocking the sign-in outright would strand them with an account
+      // they cannot use and no route forward, so this routes INTO the
+      // code screen instead and only continues once it pops true.
+      final alreadyVerified = response['email_verified'] as bool? ?? false;
+      if (!alreadyVerified) {
+        final verified = await Navigator.of(context).push<bool>(
+          MaterialPageRoute(
+            builder: (_) => EmailVerificationScreen(email: targetedEmail),
+          ),
+        );
+        if (!mounted) return;
+        if (verified != true) {
+          // Drop the session rather than leaving a usable token behind —
+          // otherwise the launch path in main.dart, which routes on the
+          // presence of saved_hops_token alone, would let the next app
+          // start straight in and skip this check entirely.
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.remove('saved_hops_token');
+          if (!mounted) return;
+          setState(() => authEngineStatus =
+              "Verify your email to use Hops. Sign in again when you have "
+              "the code.");
+          return;
+        }
+        await prefs.setBool('email_verified', true);
+      }
 
       if (mounted) {
         _showTermsAcceptanceDialog(response['username']);

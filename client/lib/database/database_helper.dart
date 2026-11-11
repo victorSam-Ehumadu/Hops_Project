@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:client/services/local_data_notifier.dart';
 
 class DatabaseHelper {
   static const _databaseName = "MeshNetwork.db";
@@ -608,43 +609,83 @@ class DatabaseHelper {
     String? bio,
     String? thinking,
   }) async {
-    Database db = await instance.database;
-    await db.rawInsert('''
-      INSERT INTO $contactProfilesTable ($cpColUsername, $cpColAvatarPath, $cpColBio, $cpColThinking, $cpColUpdatedAt)
-      VALUES (?, ?, ?, ?, ?)
-      ON CONFLICT($cpColUsername) DO UPDATE SET
-        $cpColAvatarPath = coalesce(excluded.$cpColAvatarPath, $cpColAvatarPath),
-        $cpColBio = coalesce(excluded.$cpColBio, $cpColBio),
-        $cpColThinking = coalesce(excluded.$cpColThinking, $cpColThinking),
-        $cpColUpdatedAt = excluded.$cpColUpdatedAt
-    ''', [username, avatarPath, bio, thinking, DateTime.now().millisecondsSinceEpoch]);
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await _upsertContactFields(username, {
+      if (avatarPath != null) cpColAvatarPath: avatarPath,
+      if (bio != null) cpColBio: bio,
+      if (thinking != null) cpColThinking: thinking,
+      cpColUpdatedAt: now,
+    });
+  }
+
+  /// INSERT-or-UPDATE for one contact row, on SQLite 3.22 syntax.
+  ///
+  /// ON CONFLICT ... DO UPDATE — SQLite's UPSERT — needs 3.24, released in
+  /// 2018. Android 9 ships 3.22, and sqflite uses the system SQLite, so on
+  /// an Android 9 handset every one of these writes threw:
+  ///
+  ///   DatabaseException(near "ON": syntax error (Sqlite code 1))
+  ///
+  /// That was not theoretical. It is in the Huawei P20 Lite's logcat, and
+  /// it meant a contact's avatar, bio, rotating seed and RFCOMM MAC were
+  /// never stored on that device at all — so their profile picture never
+  /// appeared, Watch Me kept insisting the two had never chatted, and
+  /// every chat connection redid classic-BT discovery because the MAC was
+  /// never learned. One missing SQLite version, four symptoms that look
+  /// unrelated.
+  ///
+  /// INSERT OR IGNORE then UPDATE is the portable equivalent. Only the
+  /// supplied columns are written, which preserves the "a peer cannot
+  /// CLEAR a field, only change it" property the UPSERT had through its
+  /// coalesce() calls.
+  Future<void> _upsertContactFields(
+      String username, Map<String, Object?> values) async {
+    if (values.isEmpty) return;
+    final db = await instance.database;
+    await db.transaction((txn) async {
+      // Creates the row only if it is missing; never touches an existing
+      // one, so a concurrent write cannot be clobbered between the two
+      // statements. The transaction makes the pair atomic.
+      await txn.rawInsert(
+        'INSERT OR IGNORE INTO $contactProfilesTable '
+        '($cpColUsername, $cpColUpdatedAt) VALUES (?, ?)',
+        [
+          username,
+          values[cpColUpdatedAt] ?? DateTime.now().millisecondsSinceEpoch,
+        ],
+      );
+      final sets = values.keys.map((c) => '$c = ?').join(', ');
+      await txn.rawUpdate(
+        'UPDATE $contactProfilesTable SET $sets WHERE $cpColUsername = ?',
+        [...values.values, username],
+      );
+    });
+    // Tell anything holding an in-memory copy to re-read.
+    //
+    // hops_app caches these in _contactSeeds and the contacts tray, and
+    // nothing here used to signal a change — so a seed learned during a
+    // chat sat in the database while Watch Me went on reporting "you
+    // haven't chatted with them yet" from a map loaded at startup.
+    localDataRevision.value++;
   }
 
   // Learned the same way as avatar/bio — see hops_chat_service.dart's
   // payload type 0x03 — and kept separate for the reason noted above.
   Future<void> upsertContactRotatingSeed(String username, String seedBase64) async {
-    Database db = await instance.database;
-    await db.rawInsert('''
-      INSERT INTO $contactProfilesTable ($cpColUsername, $cpColRotatingSeed, $cpColUpdatedAt)
-      VALUES (?, ?, ?)
-      ON CONFLICT($cpColUsername) DO UPDATE SET
-        $cpColRotatingSeed = excluded.$cpColRotatingSeed,
-        $cpColUpdatedAt = excluded.$cpColUpdatedAt
-    ''', [username, seedBase64, DateTime.now().millisecondsSinceEpoch]);
+    await _upsertContactFields(username, {
+      cpColRotatingSeed: seedBase64,
+      cpColUpdatedAt: DateTime.now().millisecondsSinceEpoch,
+    });
   }
 
   // Learned the same way as rotating_seed — see RfcommChatService's
   // onMacLearned. Kept separate from the other upserts for the same
   // don't-clobber-unrelated-fields reason.
   Future<void> upsertContactMacAddress(String username, String macAddress) async {
-    Database db = await instance.database;
-    await db.rawInsert('''
-      INSERT INTO $contactProfilesTable ($cpColUsername, $cpColRfcommMac, $cpColUpdatedAt)
-      VALUES (?, ?, ?)
-      ON CONFLICT($cpColUsername) DO UPDATE SET
-        $cpColRfcommMac = excluded.$cpColRfcommMac,
-        $cpColUpdatedAt = excluded.$cpColUpdatedAt
-    ''', [username, macAddress, DateTime.now().millisecondsSinceEpoch]);
+    await _upsertContactFields(username, {
+      cpColRfcommMac: macAddress,
+      cpColUpdatedAt: DateTime.now().millisecondsSinceEpoch,
+    });
   }
 
   // Every known contact's rotating-ID seed, decoded and ready to test

@@ -12,18 +12,21 @@ import 'package:client/widgets/hops_background_pattern.dart';
 // original ask, implemented as: send a 6-digit code (send-verification-
 // email Edge Function), let them enter it (verify_signup_email_otp RPC).
 //
-// Presented as part of signing up, not as an optional extra: the
-// always-available "Skip for now" was removed so verifying reads as the
-// expected path.
+// A GATE, not a suggestion. This screen pops true only on a confirmed
+// code, and root_gatekeeper.dart refuses to continue into the app on
+// anything else — on signup AND on sign-in.
 //
-// It is NOT hard-blocking, and must not become so. The account is created
-// BEFORE this screen is pushed (see root_gatekeeper.dart), and the code is
-// sent by an Edge Function with real failure modes of its own — a Resend
-// quota, a missing RESEND_API_KEY. Demanding a code that our own server
-// never managed to send would lock someone out of an account that already
-// exists. So the escape still appears, but only once sending has actually
-// failed, and it says so. Account Management offers "resend verification"
-// afterwards for anyone who takes it.
+// That second half is the point. The account is created BEFORE this screen
+// is pushed, so verification used to be trivially skippable: back out of
+// the code screen, go to sign in, enter the details you had just typed,
+// and you were in. The step existed and enforced nothing.
+//
+// It is still not hard-blocking, and must not become so. The code is sent
+// by an Edge Function with real failure modes of its own — a Resend quota,
+// a missing RESEND_API_KEY. Demanding a code our own server never managed
+// to send would strand somebody on an account that already exists. So an
+// escape appears once sending has actually failed; it returns them to the
+// sign-in form rather than into the app, and says why.
 class EmailVerificationScreen extends StatefulWidget {
   final String email;
   const EmailVerificationScreen({super.key, required this.email});
@@ -95,8 +98,8 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
       if (mounted && data is Map && data['ok'] == false) {
         setState(() => _error = describeEmailSendFailure(
               data['error'],
-              skipHint: " You can continue without verifying and finish "
-                  "this later from Account Management.",
+              skipHint: " Your account was created — sign in again once "
+                  "email is working to finish verifying.",
             ));
       }
     } catch (e) {
@@ -233,27 +236,25 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                           : const Text("Verify", style: TextStyle(fontWeight: FontWeight.bold)),
                     ),
                   ),
-                  // The unconditional "Skip for now" is gone — verifying
-                  // should read as part of signing up, not as one of two
-                  // equal options.
+                  // Popping anything other than true no longer continues
+                  // into the app — root_gatekeeper treats this screen as a
+                  // GATE on both signup and sign-in. So this is no longer
+                  // "skip"; it is "come back to it", and the label says so.
                   //
-                  // What replaces it is deliberately NOT nothing. This
-                  // screen can fail through no fault of the person using
-                  // it: the code is sent by an Edge Function that can hit
-                  // a Resend quota or a misconfigured key, and _error is
-                  // set when that happens. Leaving someone on a screen
-                  // demanding a code that our own server never sent, with
-                  // no way forward, would trap them out of an account that
-                  // HAS ALREADY BEEN CREATED by the time they get here.
-                  //
-                  // So the escape appears only in that case, and says why.
+                  // It appears only when sending the code actually failed.
+                  // The code goes out via an Edge Function that can hit a
+                  // Resend quota or a misconfigured key, and _error is set
+                  // when that happens. Leaving somebody on a screen
+                  // demanding a code our own server never sent, with no
+                  // way off it, would strand them on an account that has
+                  // ALREADY been created.
                   if (_error != null) ...[
                     const SizedBox(height: 8),
                     Center(
                       child: TextButton(
                         onPressed: _busy ? null : () => Navigator.of(context).pop(false),
                         child: Text(
-                          "Continue without verifying",
+                          "Try again later",
                           style: TextStyle(
                               color: colors.onSurface.withValues(alpha: 0.5),
                               fontSize: 13),

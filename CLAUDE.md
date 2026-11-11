@@ -729,6 +729,16 @@ afterwards — without it a restore appears to do nothing until something unrela
   watch-buddy state, theme index, carrot balance, cosmetics, Wordle progress/streaks, and one-time
   flags (`terms_accepted`, `walkthrough_seen`).
 
+**`contact_profiles` writes must not use SQLite UPSERT.** `ON CONFLICT … DO UPDATE` needs
+SQLite **3.24** (2018); Android 9 ships **3.22**, and sqflite uses the system SQLite. Every
+one of these writes threw `DatabaseException(near "ON": syntax error)` on a P20 Lite — so a
+contact's avatar, bio, rotating seed and RFCOMM MAC were never stored on that device at
+all. One missing version, four unrelated-looking symptoms: no profile picture, Watch Me
+insisting you had never chatted, and every chat redoing classic-BT discovery. They now go
+through `_upsertContactFields` (INSERT OR IGNORE then UPDATE, in a transaction), which also
+bumps `localDataRevision` — without that, a seed learned mid-chat sat in the database while
+`hops_app`'s `_contactSeeds`, loaded at startup, went on reporting "you haven't chatted".
+
 **Avatar/image files must use unique (timestamped) filenames, never a fixed path.** Flutter's
 `imageCache` keys a decoded `FileImage` by path and never notices the bytes changed underneath an
 unchanged path, so overwriting in place shows the *first* image forever. Both

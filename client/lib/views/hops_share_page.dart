@@ -278,7 +278,24 @@ class _HopsSharePageState extends State<HopsSharePage> {
       serviceId: _serviceId,           // ← was missing
       onEndpointFound: (id, name, serviceId) {
         setState(() {
-          _discoveredDevices.removeWhere((d) => d.id == id);
+          // Deduped by NAME as well as by endpoint id, and this is the
+          // important half.
+          //
+          // Nearby issues a FRESH endpoint id every time a peer starts
+          // advertising, and onEndpointLost is not guaranteed to arrive
+          // for the old one — leaving this screen stops advertising
+          // without necessarily notifying anybody. So a peer who backs
+          // out of Hops Share and comes straight back appears as a second
+          // row with the same name, which is exactly what was reported.
+          //
+          // It is not only cosmetic. The stale row carries a DEAD endpoint
+          // id, so tapping it starts a handshake with an endpoint that no
+          // longer exists and can only ever time out — "it shows twice and
+          // then will not connect" is one bug, not two.
+          //
+          // Keeping the newest id is right: a peer can only be advertising
+          // under one at a time, and the one that just arrived is it.
+          _discoveredDevices.removeWhere((d) => d.id == id || d.name == name);
           _discoveredDevices.add(NearbyDevice(id: id, name: name));
         });
       },
@@ -307,10 +324,22 @@ class _HopsSharePageState extends State<HopsSharePage> {
 
     // We already know this peer's username from the discovered-device
     // list — no need to wait for the handshake to show a name.
-    final device = _discoveredDevices.firstWhere(
-      (d) => d.id == endpointId,
-      orElse: () => NearbyDevice(id: endpointId, name: endpointId),
-    );
+    final match =
+        _discoveredDevices.where((d) => d.id == endpointId).toList();
+    if (match.isEmpty) {
+      // The row was tapped after its endpoint went away — rediscovery
+      // replaced it, or the peer stopped advertising. Requesting a
+      // connection to it cannot succeed, and without this the only
+      // feedback is a spinner that runs for the full 20-second timeout.
+      if (!mounted) return;
+      _startDiscovery();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text("That device just went away — searching again.")),
+      );
+      return;
+    }
+    final device = match.first;
     _connectedPeerName = device.name;
 
     setState(() => _connectingEndpointId = endpointId);
