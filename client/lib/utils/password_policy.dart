@@ -312,3 +312,45 @@ PasswordStrength scorePasswordStrength(String password) {
       return PasswordStrength.veryStrong;
   }
 }
+
+
+/// Every problem with a sign-up form, in the order the fields appear.
+///
+/// Collected rather than short-circuited. The form used to validate with a
+/// bail-on-first chain, so somebody who got all four wrong fixed one,
+/// pressed Join, and was told about the next — four round trips to learn
+/// four things the form already knew on the first press.
+///
+/// A named function rather than a block inside the submit handler so the
+/// two judgement calls below are testable, and visible to whoever changes
+/// them next.
+List<String> collectSignUpErrors({
+  required String username,
+  required String email,
+  required String password,
+  required String confirmPassword,
+}) {
+  final errors = <String>[];
+
+  final usernameError = validateUsername(username);
+  if (usernameError != null) errors.add(usernameError);
+
+  // validateAccountEmail, not validateEmail: the institutional domain and
+  // student-number rules apply to an address BECOMING an account. See that
+  // function's note on why password reset must stay generic.
+  final emailError = validateAccountEmail(email);
+  if (emailError != null) errors.add(emailError);
+
+  final passwordError = validatePassword(password);
+  if (passwordError != null) errors.add(passwordError);
+
+  // Only worth saying once the password itself is acceptable. Telling
+  // somebody their password is too short AND that it does not match the
+  // confirmation is two complaints about one field they are part-way
+  // through typing — the mismatch is noise until the first is fixed.
+  if (passwordError == null && password != confirmPassword) {
+    errors.add("Passwords don't match.");
+  }
+
+  return errors;
+}

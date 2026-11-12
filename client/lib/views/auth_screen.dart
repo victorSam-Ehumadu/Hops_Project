@@ -61,7 +61,17 @@ class _AuthScreenState extends State<AuthScreen> with SingleTickerProviderStateM
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
   bool _isLoading = false;
-  String? _fieldError; // inline, non-technical validation message
+  /// Every field that failed validation, not just the first.
+  ///
+  /// This was a single String set by a bail-on-first chain: the first
+  /// invalid field was reported and the rest were never checked. So
+  /// somebody who got all four wrong fixed one, pressed Join, and was
+  /// told about the next one — four round trips to learn four things the
+  /// form already knew on the first press.
+  ///
+  /// A list, and the form is checked end to end before any of it is
+  /// shown.
+  List<String> _fieldErrors = const [];
 
   // Plays once on first launch of this screen — an explicit controller
   // rather than e.g. TweenAnimationBuilder specifically so it doesn't
@@ -398,13 +408,17 @@ class _AuthScreenState extends State<AuthScreen> with SingleTickerProviderStateM
   // this screen's own inline validation failures.
   Widget _buildStatusMessage() {
     final status = widget.currentStatus;
-    final inline = _fieldError;
-    if ((status.isEmpty || status == "System Ready") && inline == null) {
+    final inline = _fieldErrors;
+    if ((status.isEmpty || status == "System Ready") && inline.isEmpty) {
       return const SizedBox.shrink();
     }
     final colors = Theme.of(context).colorScheme;
-    final text = inline ?? (status.startsWith("Err:") ? status.substring(5) : status);
-    final isError = inline != null || status.startsWith("Err:");
+    final isError = inline.isNotEmpty || status.startsWith("Err:");
+    // A single problem reads better as a sentence than as a one-item
+    // bulleted list, so only several get bullets.
+    final lines = inline.isNotEmpty
+        ? inline
+        : [status.startsWith("Err:") ? status.substring(5) : status];
     return Padding(
       padding: const EdgeInsets.only(top: 16),
       child: Container(
@@ -415,21 +429,48 @@ class _AuthScreenState extends State<AuthScreen> with SingleTickerProviderStateM
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(
+            Padding(
+              padding: const EdgeInsets.only(top: 1),
+              child: Icon(
               isError ? Icons.error_outline : Icons.info_outline,
               size: 18,
               color: isError ? Colors.redAccent : colors.primary,
             ),
+            ),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(
-                text,
-                style: TextStyle(
-                  fontSize: 13,
-                  color: isError ? Colors.redAccent : colors.primary,
-                  fontWeight: isError ? FontWeight.w600 : FontWeight.normal,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (lines.length > 1)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Text(
+                        'Fix ${lines.length} things before joining:',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: Colors.redAccent,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  for (final line in lines)
+                    Padding(
+                      padding: EdgeInsets.only(bottom: lines.length > 1 ? 3 : 0),
+                      child: Text(
+                        lines.length > 1 ? '•  $line' : line,
+                        style: TextStyle(
+                          fontSize: 13,
+                          height: 1.35,
+                          color: isError ? Colors.redAccent : colors.primary,
+                          fontWeight:
+                              isError ? FontWeight.w600 : FontWeight.normal,
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
           ],
@@ -519,28 +560,20 @@ class _AuthScreenState extends State<AuthScreen> with SingleTickerProviderStateM
   }
 
   Future<void> _submitJoinMesh() async {
-    setState(() => _fieldError = null);
+    setState(() => _fieldErrors = const []);
 
-    final usernameError = validateUsername(_usernameController.text);
-    if (usernameError != null) {
-      setState(() => _fieldError = usernameError);
-      return;
-    }
-    // Institutional domain enforced here, not in validateEmail — see
-    // validateAccountEmail's note on why forgot-password must stay
-    // generic.
-    final emailError = validateAccountEmail(_signupEmailController.text);
-    if (emailError != null) {
-      setState(() => _fieldError = emailError);
-      return;
-    }
-    final passwordError = validatePassword(_passwordController.text);
-    if (passwordError != null) {
-      setState(() => _fieldError = passwordError);
-      return;
-    }
-    if (_passwordController.text != _confirmPasswordController.text) {
-      setState(() => _fieldError = "Passwords don't match.");
+    // All of them, in field order — see collectSignUpErrors for the two
+    // judgement calls it makes (which checks run, and when the password
+    // mismatch is worth mentioning).
+    final errors = collectSignUpErrors(
+      username: _usernameController.text,
+      email: _signupEmailController.text,
+      password: _passwordController.text,
+      confirmPassword: _confirmPasswordController.text,
+    );
+
+    if (errors.isNotEmpty) {
+      setState(() => _fieldErrors = errors);
       return;
     }
 
@@ -627,9 +660,9 @@ class _AuthScreenState extends State<AuthScreen> with SingleTickerProviderStateM
   }
 
   Future<void> _submitSignIn() async {
-    setState(() => _fieldError = null);
+    setState(() => _fieldErrors = const []);
     if (_signinEmailController.text.trim().isEmpty || _signinPasswordController.text.isEmpty) {
-      setState(() => _fieldError = "Please enter your email and password.");
+      setState(() => _fieldErrors = const ["Please enter your email and password."]);
       return;
     }
     setState(() => _isLoading = true);
@@ -845,7 +878,7 @@ class _AuthScreenState extends State<AuthScreen> with SingleTickerProviderStateM
             child: GestureDetector(
               onTap: () => setState(() {
                 isJoinMeshMode = false;
-                _fieldError = null;
+                _fieldErrors = const [];
               }),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 250),
@@ -872,7 +905,7 @@ class _AuthScreenState extends State<AuthScreen> with SingleTickerProviderStateM
             child: GestureDetector(
               onTap: () => setState(() {
                 isJoinMeshMode = true;
-                _fieldError = null;
+                _fieldErrors = const [];
               }),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 250),

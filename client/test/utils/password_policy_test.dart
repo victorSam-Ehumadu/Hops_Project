@@ -9,6 +9,69 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:client/utils/password_policy.dart';
 
 void main() {
+  group('collectSignUpErrors', () {
+    // The form used to bail on the first invalid field, so four mistakes
+    // took four submissions to discover. These pin the collecting
+    // behaviour and the two judgement calls inside it.
+    const goodName = 'validname';
+    final goodEmail = '402123456$kInstitutionalEmailDomain';
+    // Not 'Str0ng!Passw0rd' — that folds to contain "password" and is
+    // correctly refused by the blocklist, which is the filter working.
+    const goodPassword = 'Marimba7!Quartz';
+
+    List<String> collect({
+      String username = goodName,
+      String? email,
+      String password = goodPassword,
+      String? confirm,
+    }) =>
+        collectSignUpErrors(
+          username: username,
+          email: email ?? goodEmail,
+          password: password,
+          confirmPassword: confirm ?? password,
+        );
+
+    test('a valid form produces no errors', () {
+      expect(collect(), isEmpty);
+    });
+
+    test('ALL invalid fields are reported together', () {
+      final errors = collect(
+          username: 'a', email: 'nope', password: 'abc', confirm: 'abc');
+      expect(errors.length, 3,
+          reason: 'username, email and password are each invalid: $errors');
+    });
+
+    test('errors come back in field order, top to bottom', () {
+      // So the list reads in the same order as the form it describes.
+      final errors = collect(username: 'a', email: 'nope', password: 'abc');
+      expect(errors[0].toLowerCase(), contains('username'));
+      expect(errors[1].toLowerCase(), anyOf(contains('email'), contains('student')));
+      expect(errors[2].toLowerCase(), contains('password'));
+    });
+
+    test('a weak password does not ALSO report a mismatch', () {
+      // Two complaints about one field somebody is part-way through
+      // typing. The mismatch is noise until the password itself is valid.
+      final errors = collect(password: 'abc', confirm: 'totally-different');
+      expect(errors.length, 1, reason: '$errors');
+      expect(errors.single.toLowerCase(), isNot(contains('match')));
+    });
+
+    test('a mismatch IS reported once the password is acceptable', () {
+      final errors = collect(confirm: 'Marimba7!Quartzz');
+      expect(errors, ["Passwords don't match."]);
+    });
+
+    test('one bad field yields exactly one error', () {
+      expect(collect(username: 'a').length, 1);
+      expect(collect(email: 'nope').length, 1);
+      expect(collect(password: 'abc').length, 1);
+    });
+  });
+
+
   group('usernames that look like an email address', () {
     // The character class already rejects '@' and '.', so the only way an
     // address gets through is with its punctuation swapped out — and the
