@@ -1,0 +1,529 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}</style></head><body>
+<title>Hops — backup &amp; recovery runbook</title>
+<style>
+:root{
+  --ground:#f5faf9; --surface:#ffffff; --surface-2:#edf6f4; --console:#0b2227;
+  --ink:#07211f; --muted:#436460; --faint:#6b8d89;
+  --accent:#0f5c6b; --accent-soft:#d7eeef;
+  --edge:#cfe6e3; --rule:#e2efed;
+  --warn:#8a5a12; --warn-bg:#fbf3e6; --warn-edge:#e8d3ae;
+  --danger:#96302a; --danger-bg:#fbeeec; --danger-edge:#eccbc6;
+  --ok:#136b45; --ok-bg:#e7f5ee;
+  --console-ink:#d7eeec; --console-dim:#7fa8a4; --console-ok:#7fd7a8; --console-warn:#e9b96b;
+  --shadow:0 1px 2px rgba(0,35,38,.04), 0 10px 28px rgba(0,35,38,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#06181b; --surface:#0c282d; --surface-2:#113036; --console:#02100f;
+    --ink:#ddf3f1; --muted:#9dbfbb; --faint:#749895;
+    --accent:#4fd1c5; --accent-soft:#113b3c;
+    --edge:#17444a; --rule:#133a3f;
+    --warn:#e3a85f; --warn-bg:#2a1f10; --warn-edge:#4a3519;
+    --danger:#f0938a; --danger-bg:#2c1614; --danger-edge:#4d2420;
+    --ok:#5fd59b; --ok-bg:#0c2a20;
+    --console-ink:#d7eeec; --console-dim:#7fa8a4; --console-ok:#7fd7a8; --console-warn:#e9b96b;
+    --shadow:0 2px 4px rgba(0,0,0,.35), 0 14px 34px rgba(0,0,0,.45);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#06181b; --surface:#0c282d; --surface-2:#113036; --console:#02100f;
+  --ink:#ddf3f1; --muted:#9dbfbb; --faint:#749895;
+  --accent:#4fd1c5; --accent-soft:#113b3c;
+  --edge:#17444a; --rule:#133a3f;
+  --warn:#e3a85f; --warn-bg:#2a1f10; --warn-edge:#4a3519;
+  --danger:#f0938a; --danger-bg:#2c1614; --danger-edge:#4d2420;
+  --ok:#5fd59b; --ok-bg:#0c2a20;
+  --console-ink:#d7eeec; --console-dim:#7fa8a4; --console-ok:#7fd7a8; --console-warn:#e9b96b;
+  --shadow:0 2px 4px rgba(0,0,0,.35), 0 14px 34px rgba(0,0,0,.45);
+}
+
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:16.5px; line-height:1.62;
+}
+.wrap{max-width:62rem; margin:0 auto; padding:0 1.5rem 6rem;}
+
+/* ── Masthead ─────────────────────────────────────────────── */
+header.mast{padding:3.4rem 0 1.8rem; border-bottom:2px solid var(--ink);}
+.eyebrow{
+  font-family:ui-monospace,"Cascadia Code",Consolas,monospace;
+  font-size:.7rem; letter-spacing:.2em; text-transform:uppercase;
+  color:var(--accent); margin:0 0 1rem; font-weight:700;
+}
+h1{
+  font-size:clamp(2rem,5vw,2.9rem); line-height:1.06; letter-spacing:-.025em;
+  font-weight:720; margin:0; text-wrap:balance;
+}
+.lede{color:var(--muted); max-width:58ch; margin:1.1rem 0 0; font-size:1.05rem;}
+.lede strong{color:var(--ink); font-weight:650;}
+
+/* ── Section headings ─────────────────────────────────────── */
+h2{
+  font-size:1.5rem; font-weight:700; letter-spacing:-.018em;
+  margin:3.4rem 0 .2rem; text-wrap:balance; scroll-margin-top:1.5rem;
+}
+h2 .num{
+  font-family:ui-monospace,Consolas,monospace; font-size:.78rem;
+  color:var(--accent); letter-spacing:.1em; display:block;
+  margin-bottom:.5rem; font-weight:700;
+}
+h3{font-size:1.06rem; font-weight:680; margin:2rem 0 .3rem; letter-spacing:-.01em;}
+p{margin:.75rem 0 0; max-width:68ch; color:var(--muted);}
+p strong{color:var(--ink); font-weight:650;}
+a{color:var(--accent);}
+
+/* ── Inventory table ──────────────────────────────────────── */
+.tw{overflow-x:auto; margin:1.4rem 0 0; border:1px solid var(--edge);
+  border-radius:8px; background:var(--surface); box-shadow:var(--shadow);}
+table{border-collapse:collapse; width:100%; min-width:40rem; font-size:.93rem;}
+th,td{text-align:left; padding:.72rem .85rem; border-bottom:1px solid var(--rule);
+  vertical-align:top;}
+th{font-family:ui-monospace,Consolas,monospace; font-size:.66rem;
+  letter-spacing:.13em; text-transform:uppercase; color:var(--accent);
+  background:var(--surface-2); font-weight:700; white-space:nowrap;}
+tr:last-child td{border-bottom:0;}
+td.file{font-family:ui-monospace,Consolas,monospace; font-size:.84rem;
+  color:var(--ink); white-space:nowrap;}
+.tag{
+  display:inline-block; font-family:ui-monospace,Consolas,monospace;
+  font-size:.62rem; letter-spacing:.1em; text-transform:uppercase;
+  font-weight:700; padding:.16rem .44rem; border-radius:3px; border:1px solid;
+  white-space:nowrap;
+}
+.tag.no{color:var(--danger); background:var(--danger-bg); border-color:var(--danger-edge);}
+.tag.yes{color:var(--ok); background:var(--ok-bg); border-color:var(--ok);}
+.tag.part{color:var(--warn); background:var(--warn-bg); border-color:var(--warn-edge);}
+
+/* ── Steps ────────────────────────────────────────────────── */
+ol.steps{list-style:none; margin:1.4rem 0 0; padding:0; display:grid; gap:1.5rem;}
+ol.steps > li{display:grid; gap:.1rem; grid-template-columns:2.2rem 1fr; align-items:start;}
+ol.steps > li::before{
+  content:counter(step); counter-increment:step;
+  font-family:ui-monospace,Consolas,monospace; font-size:.78rem; font-weight:700;
+  color:var(--accent); background:var(--accent-soft);
+  width:1.65rem; height:1.65rem; border-radius:50%;
+  display:grid; place-items:center; margin-top:.15rem;
+}
+ol.steps{counter-reset:step;}
+ol.steps .body{min-width:0;}
+ol.steps h4{margin:.1rem 0 0; font-size:1rem; font-weight:680; color:var(--ink);}
+ol.steps p{margin:.35rem 0 0;}
+
+/* ── Code + console ───────────────────────────────────────── */
+pre{
+  margin:.8rem 0 0; padding:.85rem 1rem; border-radius:7px;
+  background:var(--console); color:var(--console-ink);
+  font-family:ui-monospace,"Cascadia Code",Consolas,monospace;
+  font-size:.82rem; line-height:1.6; overflow-x:auto;
+  border:1px solid var(--edge);
+}
+pre.cmd{background:var(--surface-2); color:var(--ink); border-color:var(--edge);}
+pre b{color:var(--console-ok); font-weight:600;}
+pre i{color:var(--console-dim); font-style:normal;}
+pre u{color:var(--console-warn); text-decoration:none;}
+.caption{
+  font-family:ui-monospace,Consolas,monospace; font-size:.64rem;
+  letter-spacing:.12em; text-transform:uppercase; color:var(--faint);
+  margin:.9rem 0 -.2rem; font-weight:700;
+}
+code{
+  font-family:ui-monospace,"Cascadia Code",Consolas,monospace; font-size:.86em;
+  background:var(--surface-2); border:1px solid var(--rule); border-radius:3px;
+  padding:.07em .32em; color:var(--accent); word-break:break-word;
+}
+
+/* ── Callouts ─────────────────────────────────────────────── */
+.note{
+  margin:1.3rem 0 0; padding:.95rem 1.1rem; border-radius:7px;
+  border:1px solid var(--edge); background:var(--surface);
+  border-left:3px solid var(--accent); box-shadow:var(--shadow);
+}
+.note.warn{border-left-color:var(--warn); background:var(--warn-bg); border-color:var(--warn-edge);}
+.note.stop{border-left-color:var(--danger); background:var(--danger-bg); border-color:var(--danger-edge);}
+.note .lab{
+  display:block; font-family:ui-monospace,Consolas,monospace; font-size:.64rem;
+  letter-spacing:.14em; text-transform:uppercase; font-weight:700;
+  color:var(--accent); margin-bottom:.35rem;
+}
+.note.warn .lab{color:var(--warn);}
+.note.stop .lab{color:var(--danger);}
+.note p{margin:.3rem 0 0; color:var(--muted);}
+.note p:first-of-type{margin-top:0;}
+.note strong{color:var(--ink);}
+
+ul.plain{margin:.8rem 0 0; padding-left:1.2rem; display:grid; gap:.45rem;}
+ul.plain li{color:var(--muted); max-width:66ch;}
+ul.plain li strong{color:var(--ink); font-weight:650;}
+
+hr.div{border:0; border-top:1px solid var(--rule); margin:3rem 0 0;}
+footer{margin-top:3rem; padding-top:1.6rem; border-top:1px solid var(--rule);
+  color:var(--faint); font-size:.86rem; max-width:66ch;}
+footer p{color:var(--faint);}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+</style>
+<div class="wrap">
+
+<header class="mast">
+  <p class="eyebrow">Project Hops · operations</p>
+  <h1>Backup &amp; recovery runbook</h1>
+  <p class="lede">Four things can be lost, and only one of them was covered
+  before today. Two of the other three <strong>cannot be regenerated from
+  anything</strong> — not from GitHub, not from Supabase, not from a phone.
+  This is how to copy all four, what each command prints when it works, and
+  what to do on a machine that has none of it.</p>
+</header>
+
+<h2><span class="num">01</span>What there is to lose</h2>
+
+<p>Everything below is separate. Backing up the database does not protect the
+project, and pushing to GitHub does not protect either of the two files that
+matter most.</p>
+
+<div class="tw">
+<table>
+  <thead>
+    <tr><th>What</th><th>Where it lives</th><th>Rebuildable?</th><th>Covered by</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>The database</strong><br><span style="color:var(--faint);font-size:.86rem">accounts, reports, moderation log, community alerts</span></td>
+      <td class="file">Supabase (cloud)</td>
+      <td><span class="tag no">No</span></td>
+      <td class="file">backup-db.ps1</td>
+    </tr>
+    <tr>
+      <td><strong>The source tree</strong><br><span style="color:var(--faint);font-size:.86rem">all code, plus full git history</span></td>
+      <td class="file">C:\Projects\Hops_Project</td>
+      <td><span class="tag part">GitHub</span></td>
+      <td class="file">backup-everything.ps1</td>
+    </tr>
+    <tr>
+      <td><strong>client\.env</strong><br><span style="color:var(--faint);font-size:.86rem">Supabase URL + anon key · 281 bytes</span></td>
+      <td class="file">this machine only</td>
+      <td><span class="tag no">No</span></td>
+      <td class="file">backup-everything.ps1</td>
+    </tr>
+    <tr>
+      <td><strong>debug.keystore</strong><br><span style="color:var(--faint);font-size:.86rem">signs every release APK · 2,618 bytes</span></td>
+      <td class="file">%USERPROFILE%\.android\</td>
+      <td><span class="tag no">No</span></td>
+      <td class="file">backup-everything.ps1</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<div class="note stop">
+  <span class="lab">The one that ends the project</span>
+  <p><strong>debug.keystore is 2.6 KB and irreplaceable.</strong> Release
+  builds are signed with it (<code>build.gradle.kts:34</code>). Android
+  refuses to install an update signed by a different key — and because Hops
+  keeps every message, contact and task <em>on the device and nowhere
+  else</em>, the only way past that is an uninstall, which destroys all of
+  it.</p>
+  <p>Lose this file and no future release can ever reach an existing user
+  without wiping them. There is no recovery and no workaround.</p>
+</div>
+
+<p><strong>The APKs themselves are not on this list</strong>, deliberately. An
+APK is <em>rebuilt</em>, not restored — source plus <code>.env</code> plus the
+keystore reproduces it. The backup copies any it finds so that "which build
+was on the phone that day" has a byte-for-byte answer, but that is a
+convenience, not the point.</p>
+
+<hr class="div">
+
+<h2><span class="num">02</span>The routine: one command, everything</h2>
+
+<p>Run this from the project root. It is the only command you need for a
+normal backup.</p>
+
+<p class="caption">Run</p>
+<pre class="cmd">cd C:\Projects\Hops_Project
+powershell -ExecutionPolicy Bypass -File .\scripts\backup-everything.ps1 -Destination E:\HopsBackup</pre>
+
+<p>Change <code>E:\HopsBackup</code> to your USB stick or external drive. Leave
+<code>-Destination</code> off entirely and it writes to a dated folder on the
+Desktop.</p>
+
+<p><code>-ExecutionPolicy Bypass</code> is required — this machine's default is
+Restricted. It applies to that one run only.</p>
+
+<p class="caption">What you should see</p>
+<pre>Hops full backup
+  from : C:\Projects\Hops_Project
+  to   : E:\HopsBackup
+
+[1/5] Source tree (including .git)...
+      <b>done.</b>
+[2/5] client\.env...
+      <b>done.</b>
+[3/5] Signing keystore...
+      <b>done.</b>
+[4/5] Database dump...
+      <b>2 dump(s) copied, newest is 5 day(s) old.</b>
+[5/5] Built APKs...
+      <b>2 APK(s) copied.</b>
+
+<b>Finished. Nothing missing.</b>
+
+  E:\HopsBackup
+  (see MANIFEST.txt for contents, hashes and restore steps)</pre>
+
+<p>About <strong>391 MB</strong> and a couple of minutes. The last line of the
+run is a reminder about what the folder contains — read it once, then see
+§5.</p>
+
+<div class="note warn">
+  <span class="lab">If any step says MISSING</span>
+  <p>It will say so in red, list the problem again at the end, and write it
+  into <code>MANIFEST.txt</code> under <strong>WARNINGS AT BACKUP TIME</strong>.
+  A backup with a warning is still worth keeping — but a missing keystore or
+  a missing <code>.env</code> means the copy cannot rebuild a shippable app,
+  so fix it and run again.</p>
+</div>
+
+<h3>Including a fresh database dump</h3>
+
+<p>Without the switch, step 4 copies whatever dumps already exist and tells you
+how old the newest is. Add <code>-WithDatabase</code> to take a current one
+first:</p>
+
+<pre class="cmd">powershell -ExecutionPolicy Bypass -File .\scripts\backup-everything.ps1 -Destination E:\HopsBackup -WithDatabase</pre>
+
+<p>That pauses and hands over to <code>backup-db.ps1</code>, which asks for a
+connection URI — covered next. If the newest dump is more than 7 days old and
+you did <em>not</em> use this switch, the script warns you.</p>
+
+<hr class="div">
+
+<h2><span class="num">03</span>The database on its own</h2>
+
+<p>Use this when you only want a dump — before applying a migration, for
+instance.</p>
+
+<p class="caption">Run</p>
+<pre class="cmd">powershell -ExecutionPolicy Bypass -File .\scripts\backup-db.ps1</pre>
+
+<p>Add <code>-Masked</code> to hide the URI as you paste it. Worth doing on a
+projector; the default echoes what you paste, which is useful for spotting a
+bad copy.</p>
+
+<p>The first line tells you which PostgreSQL install it found:</p>
+
+<pre><i>Using: C:\Program Files\PostgreSQL\17\bin\pg_dump.exe</i></pre>
+
+<p>It resolves this itself because <strong>the installer does not put
+<code>pg_dump</code> on your PATH</strong> — typing <code>pg_dump</code> in a
+terminal fails even on a working install. It takes the highest major version
+it finds, and prints it because the version matters: <code>pg_dump</code>
+refuses to dump a server newer than itself, and your Supabase database is
+PostgreSQL&nbsp;17.6. If that line ever shows 15 or 16, that is your first
+clue.</p>
+
+<div class="note">
+  <span class="lab">Pick the Session pooler</span>
+  <p>The script asks for a connection URI and explains the choice, but the
+  short version: in the Supabase dashboard take <strong>Session
+  pooler</strong> — host ending <code>.pooler.supabase.com</code>, user
+  <code>postgres.&lt;project-ref&gt;</code>, port 5432.</p>
+  <p><strong>Not Direct</strong> — that host publishes an IPv6 record only, so
+  on an IPv4 network it fails with "could not translate host name", which
+  reads like a typo and isn't. <strong>Not Transaction pooler</strong> — it can
+  hand <code>pg_dump</code> a different backend mid-dump, producing a file
+  that restores wrong.</p>
+  <p>Replace <code>[YOUR-PASSWORD]</code> in the URI before pasting, and paste
+  only the URI — not a command, not flags.</p>
+</div>
+
+<p class="caption">What you should see</p>
+<pre>Dumping to C:\Projects\Hops_Project\backups\hops_backup_20261109-204500.sql ...
+
+<b>Backup complete.</b>
+  File:  ...\backups\hops_backup_20261109-204500.sql
+  Size:  131.4 KB
+  Lines: 2104
+
+<i>Tables captured:</i>
+  ...</pre>
+
+<p>The URI is read at a prompt and never passed as an argument, on purpose:
+PowerShell writes every typed command to its history file in plaintext,
+permanently, and that URI carries the database password.</p>
+
+<hr class="div">
+
+<h2><span class="num">04</span>Prove the dump actually restores</h2>
+
+<p>A dump you have never restored is a guess. This restores it into a local
+scratch database and counts what came back.</p>
+
+<p class="caption">Run</p>
+<pre class="cmd">powershell -ExecutionPolicy Bypass -File .\scripts\verify-backup.ps1</pre>
+
+<p>It picks the newest dump automatically. It asks for the <strong>local</strong>
+postgres password — the one set while installing PostgreSQL 17, not the
+Supabase one.</p>
+
+<p class="caption">What you should see</p>
+<pre><i>Creating scratch database hops_restore_test ...
+Restoring ...</i>
+
+<b>Restored tables and row counts:</b>
+  profiles                 14
+  content_reports           8
+  admin_actions_log        46
+  community_alerts         ...
+  ...
+
+<u>(errors about roles like supabase_admin or missing extensions are expected)</u>
+
+<b>Restore completed with no errors.</b></pre>
+
+<p>Those role and extension errors are normal — your local PostgreSQL has no
+<code>supabase_admin</code> role and none of Supabase's extensions. They do not
+mean the dump is bad.</p>
+
+<ul class="plain">
+  <li><strong>Expect 9 tables.</strong> Only 8 means migration <code>0024</code>
+  never ran — <code>community_alerts</code> is the ninth.</li>
+  <li><strong>The scratch database is dropped automatically</strong> when the
+  run ends. Pass <code>-Keep</code> to leave it for browsing — then delete it
+  with <code>dropdb hops_restore_test</code>, because it holds every password
+  hash and the full moderation log.</li>
+  <li><strong>It never contacts the cloud</strong> and needs no network, so it
+  is safe to run anywhere, including live in front of an audience.</li>
+</ul>
+
+<p>Last verified restore: <strong>4 Nov 2026</strong> — 9 tables, 140 rows.</p>
+
+<hr class="div">
+
+<h2><span class="num">05</span>Where to put it, and how to treat it</h2>
+
+<div class="note stop">
+  <span class="lab">Not on this machine</span>
+  <p>A backup on the same disk does not survive the failure you are backing up
+  against. USB stick, external drive, or a cloud-synced folder — anywhere that
+  is not <code>C:</code> on this laptop.</p>
+</div>
+
+<p>The folder contains your Supabase anon key, your signing key, and a dump
+holding <strong>every password hash and the full moderation log</strong>. That
+is not a project folder. Store it the way you would store a password: don't
+put it in a shared group drive, don't attach it to an email, don't commit it
+anywhere.</p>
+
+<p>Keep at least two: the current one and the one before it. A backup taken
+after something broke can faithfully preserve the breakage.</p>
+
+<h3>A sensible cadence</h3>
+<ul class="plain">
+  <li><strong>Before applying any migration</strong> — <code>backup-db.ps1</code>.
+  Migrations here are applied by hand and several are irreversible.</li>
+  <li><strong>Before a demo or submission</strong> —
+  <code>backup-everything.ps1 -WithDatabase</code>.</li>
+  <li><strong>After any change to <code>.env</code> or the keystore</strong> —
+  the two things nothing else protects.</li>
+  <li><strong>Once a week otherwise</strong>, while the project is active.</li>
+</ul>
+
+<hr class="div">
+
+<h2><span class="num">06</span>Restoring onto a new machine</h2>
+
+<p>These steps are also written into <code>MANIFEST.txt</code> inside every
+backup, so they travel with the copy.</p>
+
+<ol class="steps">
+  <li>
+    <div class="body">
+      <h4>Copy <code>repo\</code> wherever you want the project</h4>
+      <p>The <code>.git</code> directory comes with it, so the full history is
+      there — no GitHub account and no network needed.</p>
+    </div>
+  </li>
+  <li>
+    <div class="body">
+      <h4>Put <code>client.env.backup</code> back as <code>client\.env</code></h4>
+      <p>Rename it. Without this the app will not build at all — it is
+      gitignored, so a fresh clone never has it.</p>
+    </div>
+  </li>
+  <li>
+    <div class="body">
+      <h4>Put <code>debug.keystore</code> back <em>before</em> building</h4>
+      <p>Copy it to <code>%USERPROFILE%\.android\debug.keystore</code>. Build
+      first and Android generates a <strong>new</strong> keystore silently —
+      the APK then installs fine on a clean phone and refuses to update anyone
+      who already has Hops.</p>
+      <pre class="cmd">copy E:\HopsBackup\debug.keystore %USERPROFILE%\.android\</pre>
+    </div>
+  </li>
+  <li>
+    <div class="body">
+      <h4>Install dependencies</h4>
+      <pre class="cmd">cd client
+flutter pub get</pre>
+    </div>
+  </li>
+  <li>
+    <div class="body">
+      <h4>Restore the database, if you need to</h4>
+      <p>Use <code>verify-backup.ps1</code> as the reference for the restore
+      command — it does exactly this into a scratch database. Restoring into
+      the live project is a separate, deliberate decision.</p>
+    </div>
+  </li>
+  <li>
+    <div class="body">
+      <h4>Rebuild the apps</h4>
+      <pre class="cmd">flutter build apk --release                          <i>student</i>
+flutter build apk --release -t lib/main_admin.dart  <i>admin</i></pre>
+      <p>Both write to the same path, so rename as you go —
+      <code>client\build\hops.apk</code> and
+      <code>client\build\hops-admin.apk</code>. They share one package id, so a
+      phone can hold the student app <em>or</em> the admin app, never
+      both.</p>
+    </div>
+  </li>
+</ol>
+
+<hr class="div">
+
+<h2><span class="num">07</span>What none of this covers</h2>
+
+<p>Two sets of credentials live only in Supabase and cannot be reached by
+<code>pg_dump</code>. They are named in every <code>MANIFEST.txt</code> so
+their absence is recorded rather than discovered months later — but recording
+them somewhere safe is a manual job.</p>
+
+<ul class="plain">
+  <li><strong>Edge Function secrets</strong> — <code>RESEND_API_KEY</code>,
+  <code>HOPS_EMAIL_FROM</code>, <code>HOPS_APPEALS_EMAIL</code>,
+  <code>HOPS_EMAIL_REPLY_TO</code>. Without these no email sends: no signup
+  code, no password reset, no moderation notice.</li>
+  <li><strong>Vault keys</strong> — <code>hops_email_encryption_key</code> and
+  <code>hops_email_blind_index_key</code>. These decrypt
+  <code>profiles.email_encrypted</code>. Lose them and encrypted addresses are
+  unrecoverable.</li>
+</ul>
+
+<p>Write both sets down in a password manager. They are short, they never
+change, and they are the difference between a recoverable project and a
+half-recoverable one.</p>
+
+<footer>
+  <p>Scripts live in <code>scripts\</code>: <code>backup-everything.ps1</code>,
+  <code>backup-db.ps1</code>, <code>verify-backup.ps1</code>. The reasoning
+  behind each is in the comment block at the top of the file and in
+  <code>CLAUDE.md</code> under “Database backups”. Output shown here is from
+  real runs on this machine.</p>
+</footer>
+
+</div>
+
+</body></html>

@@ -1,0 +1,252 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}</style></head><body>
+<title>Victor — Mesh Engineer | Hops study guide</title>
+<style>
+:root{
+  --ground:#eafbfa; --surface:#ffffff; --surface-2:#f3fbfa;
+  --ink:#002020; --muted:#42696d; --faint:#6e9094;
+  --accent:#0e7a57; --deep:#10606f; --edge:#bbe2e1;
+  --rule:#cfe9e8; --warn:#a2541b; --warn-bg:#fdf3ea;
+  --shadow:0 1px 2px rgba(0,40,44,.05), 0 10px 26px rgba(0,40,44,.07);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#04181c; --surface:#0b2b31; --surface-2:#0f353c;
+    --ink:#e3fbfa; --muted:#a8ccce; --faint:#7da6a9;
+    --accent:#4fd79b; --deep:#5fd9e4; --edge:#17474f;
+    --rule:#143c43; --warn:#f0a868; --warn-bg:#231a12;
+    --shadow:0 2px 4px rgba(0,0,0,.35), 0 14px 32px rgba(0,0,0,.45);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#04181c; --surface:#0b2b31; --surface-2:#0f353c;
+  --ink:#e3fbfa; --muted:#a8ccce; --faint:#7da6a9;
+  --accent:#4fd79b; --deep:#5fd9e4; --edge:#17474f;
+  --rule:#143c43; --warn:#f0a868; --warn-bg:#231a12;
+  --shadow:0 2px 4px rgba(0,0,0,.35), 0 14px 32px rgba(0,0,0,.45);
+}
+
+*{box-sizing:border-box;}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:16.5px; line-height:1.62;
+  -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:70rem; margin:0 auto; padding:0 1.5rem 5rem;}
+
+/* ── Masthead ───────────────────────────────────────────────── */
+header.mast{padding:3.2rem 0 1.6rem; border-bottom:2px solid var(--ink);}
+.kicker{
+  font-family:ui-monospace,"Cascadia Code",Consolas,monospace;
+  font-size:.72rem; letter-spacing:.18em; text-transform:uppercase;
+  color:var(--accent); margin:0 0 .9rem;
+}
+h1{
+  font-family:ui-serif,Georgia,"Times New Roman",serif;
+  font-weight:600; font-size:clamp(2.1rem,5.2vw,3.3rem);
+  line-height:1.08; letter-spacing:-.015em; margin:0 0 .5rem;
+  text-wrap:balance;
+}
+h1 .who{display:block; color:var(--muted); font-size:.44em; font-style:italic;
+  letter-spacing:0; margin-top:.5rem;}
+.scope{color:var(--muted); max-width:46rem; margin:.9rem 0 0; font-size:1.02rem;}
+
+/* ── Field-guide sections ───────────────────────────────────── */
+section{padding:2.6rem 0; border-bottom:1px solid var(--rule);}
+.sec{display:grid; gap:1.4rem;}
+@media(min-width:900px){
+  .sec{grid-template-columns:11rem 1fr; gap:2.4rem;}
+}
+.sec > h2{
+  font-family:ui-monospace,"Cascadia Code",Consolas,monospace;
+  font-size:.74rem; letter-spacing:.16em; text-transform:uppercase;
+  color:var(--deep); margin:.35rem 0 0; font-weight:700;
+}
+.sec .lede{color:var(--muted); margin:0 0 1.4rem; max-width:62ch;}
+.body > * + *{margin-top:1.1rem;}
+.body p{max-width:65ch; margin:0;}
+
+/* ── Owns: file table ───────────────────────────────────────── */
+.files{display:grid; gap:.1rem; border:1px solid var(--edge); border-radius:4px;
+  overflow:hidden; background:var(--edge);}
+.file{background:var(--surface); padding:.85rem 1rem; display:grid; gap:.25rem;}
+@media(min-width:720px){.file{grid-template-columns:22rem 1fr; gap:1.2rem; align-items:baseline;}}
+.file code{
+  font-family:ui-monospace,"Cascadia Code",Consolas,monospace;
+  font-size:.82rem; color:var(--deep); word-break:break-all;
+}
+.file span{color:var(--muted); font-size:.95rem;}
+
+/* ── Concepts ───────────────────────────────────────────────── */
+.concept{border-left:2px solid var(--accent); padding:.1rem 0 .1rem 1.1rem;}
+.concept h3{margin:0 0 .35rem; font-size:1.02rem; font-weight:650;
+  font-family:ui-serif,Georgia,serif; letter-spacing:-.005em;}
+.concept p{margin:0; color:var(--muted); font-size:.97rem;}
+.concept + .concept{margin-top:1.5rem;}
+
+/* ── Traps ──────────────────────────────────────────────────── */
+.trap{background:var(--warn-bg); border:1px solid color-mix(in srgb,var(--warn) 30%,transparent);
+  border-radius:6px; padding:1rem 1.15rem;}
+.trap + .trap{margin-top:.9rem;}
+.trap h3{margin:0 0 .4rem; font-size:.98rem; font-weight:650;}
+.trap p{margin:0; font-size:.94rem; color:var(--muted);}
+.trap .tag{
+  font-family:ui-monospace,Consolas,monospace; font-size:.66rem;
+  letter-spacing:.14em; text-transform:uppercase; color:var(--warn);
+  display:block; margin-bottom:.45rem; font-weight:700;
+}
+
+/* ── Numbers ────────────────────────────────────────────────── */
+.nums{display:grid; grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr)); gap:.1rem;
+  background:var(--edge); border:1px solid var(--edge); border-radius:4px; overflow:hidden;}
+.num{background:var(--surface); padding:1rem .95rem;}
+.num b{display:block; font-family:ui-serif,Georgia,serif; font-size:1.6rem;
+  font-weight:600; letter-spacing:-.02em; font-variant-numeric:tabular-nums;}
+.num span{display:block; color:var(--muted); font-size:.82rem; margin-top:.15rem; line-height:1.4;}
+
+/* ── Q&A ────────────────────────────────────────────────────── */
+details.qa{border:1px solid var(--edge); border-radius:6px; background:var(--surface);
+  box-shadow:var(--shadow);}
+details.qa + details.qa{margin-top:.7rem;}
+details.qa summary{
+  cursor:pointer; padding:.95rem 1.1rem; font-weight:600; list-style:none;
+  display:flex; gap:.8rem; align-items:flex-start; font-size:1rem;
+}
+details.qa summary::-webkit-details-marker{display:none;}
+details.qa summary::before{
+  content:"?"; flex:0 0 1.4rem; height:1.4rem; border-radius:3px;
+  background:var(--accent); color:var(--surface); font-weight:700;
+  display:grid; place-items:center; font-size:.8rem; margin-top:.1rem;
+  font-family:ui-monospace,Consolas,monospace;
+}
+details.qa[open] summary{border-bottom:1px solid var(--rule);}
+details.qa .ans{padding:1rem 1.1rem 1.15rem 3.3rem; color:var(--muted); font-size:.97rem;}
+details.qa .ans > * + *{margin-top:.8rem;}
+details.qa .ans p{margin:0;}
+details.qa:focus-within{outline:2px solid var(--deep); outline-offset:2px;}
+
+/* ── Runbook ────────────────────────────────────────────────── */
+.run{border:1px solid var(--edge); border-radius:6px; background:var(--surface);
+  padding:1.1rem 1.25rem 1.2rem;}
+.run + .run{margin-top:1rem;}
+.run h3{margin:0 0 .2rem; font-size:1.02rem; font-weight:650;
+  font-family:ui-serif,Georgia,serif;}
+.run .when{margin:0 0 .9rem; font-size:.88rem; color:var(--faint);}
+.run ol{margin:0; padding-left:1.3rem; display:grid; gap:.55rem;}
+.run li{font-size:.95rem; color:var(--muted);}
+.run li strong{color:var(--ink);}
+.run pre{margin:.45rem 0 0; padding:.6rem .75rem; border-radius:4px;
+  background:var(--surface-2); border:1px solid var(--rule);
+  overflow-x:auto; font-size:.8rem; line-height:1.55;
+  font-family:ui-monospace,"Cascadia Code",Consolas,monospace; color:var(--deep);}
+.run .warn{margin:.9rem 0 0; padding:.7rem .85rem; border-radius:4px;
+  background:var(--warn-bg); border:1px solid color-mix(in srgb,var(--warn) 30%,transparent);
+  font-size:.88rem; color:var(--muted);}
+
+figure.fig{margin:0; border:1px solid var(--edge); border-radius:6px;
+  background:var(--surface); padding:1.1rem 1.1rem 1rem; overflow-x:auto;}
+figure.fig svg{display:block; width:100%; height:auto; color:var(--ink);}
+figure.fig figcaption{margin-top:.85rem; font-size:.86rem; color:var(--muted);
+  line-height:1.52; max-width:62ch;}
+figure.fig + figure.fig{margin-top:1.1rem;}
+
+code.k{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;
+  font-size:.86em; background:var(--surface-2); border:1px solid var(--rule);
+  border-radius:3px; padding:.08em .34em; color:var(--deep);}
+strong{color:var(--ink); font-weight:650;}
+footer{padding:2.4rem 0 0; color:var(--faint); font-size:.85rem;}
+footer a{color:var(--deep);}
+@media(prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important;}}
+</style>
+<div class="wrap">
+<header class="mast">
+<p class="kicker">Project Hops · Group 18 · viva preparation</p>
+<h1>Mesh Engineer<span class="who">Victor</span></h1>
+<p class="scope">You own how two phones reach each other when nothing else can. Three separate Bluetooth mechanisms, one 26-byte budget, and a radio that fails without telling you.</p>
+</header>
+<section><div class="sec"><h2>What you own</h2><div class="body">
+<p class="lede">The files you should be able to open and talk through without hunting.</p>
+<div class="files">
+<div class="file"><code>client/lib/services/hops_constants.dart</code><span>The wire format: every prefix, every budget, every encode/decode helper.</span></div>
+<div class="file"><code>client/lib/views/hops_app.dart</code><span>Advertising, the single filtered scan, and the prefix-dispatch chain that fans it out.</span></div>
+<div class="file"><code>client/lib/services/bluetooth_name_guard.dart</code><span>Puts the real Bluetooth name back, because the advertised name IS the device name.</span></div>
+<div class="file"><code>client/android/.../MainActivity.kt</code><span>RFCOMM: the per-peer MethodChannel, classic-BT discovery, ensureDiscoverable.</span></div>
+<div class="file"><code>client/android/.../RfcommChatService.kt</code><span>One socket per connection, with the watchdog that unblocks connect().</span></div>
+<div class="file"><code>client/lib/services/rfcomm_chat_service.dart</code><span>The Dart wrapper plus the profile exchange that teaches a rotating seed.</span></div>
+<div class="file"><code>client/lib/views/hops_share_page.dart</code><span>Google Nearby Connections — the third mechanism, files only.</span></div>
+</div></div></div></section>
+<section><div class="sec"><h2>Explain these</h2><div class="body">
+<p class="lede">The thing that makes Hops unusual is that most features never open a connection at all. They re-advertise a name and everyone nearby reads it.</p>
+<div class="concept"><h3>The advertisement name is the protocol</h3><p>Presence, friend requests, flares, watch-buddy pairing, community alerts, pairing codes, mini-games, Lost &amp; Found and Study Bunny all work by re-advertising the BLE local name with a short text prefix — <code class="k">HPS:</code>, <code class="k">EMG:</code>, <code class="k">FR:</code>, <code class="k">WR:</code>, <code class="k">CHT:</code>, <code class="k">VBT:</code>, <code class="k">SBF:</code> and the rest. No GATT reads or writes. Every device passively scans, filtered to the Hops service UUID, and parses what it hears.</p></div>
+<div class="concept"><h3>The service UUID is the Hops name badge</h3><p>Every Hops advertisement carries the same fixed id: <code class="k">0000FA57-0000-1000-8000-00805F9B34FB</code>. It does two jobs. When SENDING, it marks the message as “this is Hops”. When LISTENING, the phone's radio is told to ignore everything that does not carry it — so the app never even sees the laptops, earbuds and speakers around you, only other Hops phones. That filtering happens in the radio itself, not in Dart, which is what makes a scan that runs all day affordable. The badge is not free, though: it costs 18 of the advertisement's 31 bytes, which is why the message has to go in the second packet.</p></div>
+<div class="concept"><h3>26 bytes, measured in UTF-8</h3><p>A legacy BLE packet is 31 bytes. The name rides the scan response: 31 − 2 for its AD header = 29, minus the 3-byte TX Power structure many Android stacks append whether you asked or not = <code class="k">kAdvertisementNameMaxBytes</code> = 26. Use <code class="k">advertisementNameFits()</code> and <code class="k">advertisementTextBudget(overhead)</code> — never a hand-written number.</p></div>
+<div class="concept"><h3>There are TWO packets, not one</h3><p>This is the part that confuses everyone. A BLE device sends an ADVERTISEMENT (31 bytes) and, when a scanner asks, a SCAN RESPONSE (another 31 bytes). Hops puts the service UUID in the advertisement — that is what scanners filter on — and the NAME in the scan response. It has to: flags (3) plus the 128-bit UUID (18) already costs 21 of the advertisement's 31, leaving 10, and this format's framing alone is 13. So the name could never have fitted there.</p></div>
+<div class="concept"><h3>The two single letters are numbers, not text</h3><p>In <code class="k">CA:victor__DBfire in b</code>, the <code class="k">D</code> and the <code class="k">B</code> are one character each and both carry a number. <code class="k">D</code> is the MESSAGE ID — every alert gets one so a receiver can tell two messages apart. <code class="k">B</code> is the CHUNK INFO, which is two numbers in the same character: which chunk this is, and how many there are altogether. They are read against a fixed 64-character alphabet (<code class="k">A–Z</code>, <code class="k">a–z</code>, <code class="k">0–9</code>, <code class="k">-</code>, <code class="k">_</code>). <code class="k">D</code> sits at position 3, so this is message 3. <code class="k">B</code> sits at position 1, which in binary is <code class="k">000 001</code> — the first three bits are the chunk number (0, so chunk one) and the last three are how many follow it (1, meaning two chunks in total). The second chunk is <code class="k">J</code>, position 9, <code class="k">001 001</code> — chunk two of two. Why an alphabet rather than a digit: a digit only counts 0 to 9 in one character, while 64 symbols count 0 to 63 in that same single byte, and when the whole message gets 9 characters, spending three of them on a number is not an option. The alphabet deliberately leaves out <code class="k">:</code> so a field can never be mistaken for the separator that splits them.</p></div>
+<div class="concept"><h3>Three mechanisms, three jobs</h3><p>BLE advertisement names are the megaphone: one phone reaches every phone in range at once, no pairing. RFCOMM is the phone call: a reliable two-way stream for 1:1 chat, which a broadcast cannot give you. Google Nearby Connections is the courier: a direct connection for streaming files, used only by Hops Share.</p></div>
+<div class="concept"><h3>The advertised name is the phone's real Bluetooth name</h3><p><code class="k">ble_peripheral</code> has no separate local-name field — <code class="k">BlePeripheralPlugin.kt</code> sets <code class="k">adapter?.name</code>. So advertising <code class="k">CHT:diya:Test2</code> literally renames the phone, and nearby devices show it in Bluetooth settings. <code class="k">BluetoothNameGuard</code> persists the real name to SharedPreferences and restores it, and refuses to record a payload string as the original — otherwise the cleanup becomes what keeps the name dirty.</p></div>
+<div class="concept"><h3>Advertising fails asynchronously</h3><p><code class="k">BlePeripheral.startAdvertising()</code> posts to an Android Handler and returns immediately. A successful Dart call proves nothing. The verdict arrives on <code class="k">AdvertiseCallback.onStartFailure</code>, surfaced only through <code class="k">setAdvertisingStatusUpdateCallback</code>. Sending also needs the BLE peripheral role, which central-only chipsets lack — such a phone receives everything and transmits nothing.</p></div>
+<div class="concept"><h3>One radio, so transmissions queue</h3><p>There is a single advertisement slot. Flare relays are queued (<code class="k">_emgRelayQueue</code>), each payload getting its own window, because independent advertise-then-revert pairs trample each other. Always revert through <code class="k">_releaseRadioToPresenceBeacon()</code>, which owns the <code class="k">_isFlareActive || _ownFlareHoldsRadio</code> check.</p></div>
+<div class="concept"><h3>The presence beacon carries a rotating token</h3><p><code class="k">HPS:</code> broadcasts an HMAC of a 24-byte seed and the current 15-minute window, not a username — so a passive scanner cannot follow a device around campus. The cost: Radar cannot name a dot by string comparison. It tries each contact's stored seed against the observed token, and the seed only arrives via the RFCOMM profile exchange on first 1:1 chat.</p></div>
+<div class="concept"><h3>Manufacturer data is a second, exclusive channel</h3><p><code class="k">0xFFFF</code> carries flare signature chunks, the Study Bunny location byte and the Discoverable name — but there is exactly one slot per advertisement, and it cannot share a 31-byte scan response with a long name.</p></div>
+</div></div></section>
+<section><div class="sec"><h2>The mechanism</h2><div class="body">
+<p class="lede">Start with the worked example — the two bars after it are the same thing in the abstract.</p>
+<figure class="fig"><svg viewBox="0 0 760 352" role="img" aria-label="Two 31-byte packets. The advertisement holds flags and the 128-bit Hops service UUID, leaving 10 bytes — too few for the name. The scan response holds the 22-byte name and TX Power. The name breaks down into CA:, the padded sender tag, a message id, a chunk byte, and nine characters of text." xmlns="http://www.w3.org/2000/svg"><text x="40" y="22" font-size="12.5" fill="currentColor" font-weight="600">Packet 1 — the advertisement (31 bytes)</text><text x="40" y="38" font-size="10.5" fill="currentColor" opacity=".6">what every scanner filters on</text><rect x="40.0" y="46" width="65.8" height="38" rx="3" fill="none" stroke="currentColor"/><text x="72.9" y="63" font-size="11.5" text-anchor="middle" fill="currentColor" opacity=".8">Flags</text><text x="72.9" y="77" font-size="10" text-anchor="middle" fill="currentColor" opacity=".55">3</text><rect x="105.8" y="46" width="394.7" height="38" rx="3" fill="none" stroke="currentColor"/><text x="303.2" y="63" font-size="11.5" text-anchor="middle" fill="currentColor" opacity=".8">Hops service UUID  0000FA57…</text><text x="303.2" y="77" font-size="10" text-anchor="middle" fill="currentColor" opacity=".55">18</text><rect x="500.5" y="46" width="219.3" height="38" rx="3" fill="none" stroke="currentColor" stroke-dasharray="4 3" opacity=".45"/><text x="610.2" y="67" font-size="11.5" text-anchor="middle" fill="currentColor" opacity=".8">10 free</text><text x="610.2" y="98" font-size="10.5" text-anchor="middle" fill="#d1495b">too small for the name — its framing alone is 13</text><text x="40" y="112" font-size="12.5" fill="currentColor" font-weight="600">Packet 2 — the scan response (31 bytes)</text><text x="40" y="128" font-size="10.5" fill="currentColor" opacity=".6">so the name rides here instead</text><rect x="40.0" y="136" width="43.9" height="38" rx="3" fill="none" stroke="currentColor"/><text x="61.9" y="153" font-size="11.5" text-anchor="middle" fill="currentColor" opacity=".8">hdr</text><text x="61.9" y="167" font-size="10" text-anchor="middle" fill="currentColor" opacity=".55">2</text><rect x="83.9" y="136" width="482.5" height="38" rx="3" fill="#17a06b" fill-opacity=".16" stroke="#17a06b"/><text x="325.1" y="153" font-size="11.5" text-anchor="middle" fill="#17a06b">the local name — our message</text><text x="325.1" y="167" font-size="10" text-anchor="middle" fill="currentColor" opacity=".55">22</text><rect x="566.3" y="136" width="65.8" height="38" rx="3" fill="none" stroke="currentColor"/><text x="599.2" y="153" font-size="11.5" text-anchor="middle" fill="currentColor" opacity=".8">TX Pwr</text><text x="599.2" y="167" font-size="10" text-anchor="middle" fill="currentColor" opacity=".55">3</text><rect x="632.1" y="136" width="87.7" height="38" rx="3" fill="none" stroke="currentColor" stroke-dasharray="4 3" opacity=".45"/><text x="676.0" y="153" font-size="11.5" text-anchor="middle" fill="currentColor" opacity=".8">spare</text><text x="676.0" y="167" font-size="10" text-anchor="middle" fill="currentColor" opacity=".55">4</text><line x1="83.9" y1="174" x2="83.9" y2="214" stroke="#17a06b" stroke-dasharray="3 3" opacity=".55"/><line x1="566.3" y1="174" x2="566.3" y2="214" stroke="#17a06b" stroke-dasharray="3 3" opacity=".55"/><text x="40" y="204" font-size="12.5" fill="currentColor" font-weight="600">Inside the name — 22 bytes</text><rect x="83.9" y="214" width="65.8" height="34" rx="3" fill="none" stroke="currentColor" opacity=".7"/><text x="116.8" y="236" font-size="12" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Consolas,monospace">CA:</text><text x="116.8" y="262" font-size="9.5" text-anchor="middle" fill="currentColor" opacity=".55">admin alert</text><rect x="149.7" y="214" width="175.4" height="34" rx="3" fill="none" stroke="currentColor" opacity=".7"/><text x="237.4" y="236" font-size="12" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Consolas,monospace">victor__</text><text x="237.4" y="262" font-size="9.5" text-anchor="middle" fill="currentColor" opacity=".55">sender, padded to 8</text><rect x="325.1" y="214" width="21.9" height="34" rx="3" fill="none" stroke="currentColor" opacity=".7"/><text x="336.1" y="236" font-size="11" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Consolas,monospace">D</text><text x="336.1" y="262" font-size="9.5" text-anchor="middle" fill="currentColor" opacity=".55"></text><rect x="347.0" y="214" width="21.9" height="34" rx="3" fill="none" stroke="currentColor" opacity=".7"/><text x="358.0" y="236" font-size="11" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Consolas,monospace">B</text><text x="358.0" y="262" font-size="9.5" text-anchor="middle" fill="currentColor" opacity=".55"></text><rect x="368.9" y="214" width="197.4" height="34" rx="3" fill="#17a06b" fill-opacity=".2" stroke="#17a06b" opacity="1"/><text x="467.6" y="236" font-size="12" text-anchor="middle" fill="#17a06b" font-family="ui-monospace,Consolas,monospace">fire in b</text><text x="467.6" y="262" font-size="9.5" text-anchor="middle" fill="currentColor" opacity=".55">the text</text><text x="347.0" y="262" font-size="9.5" text-anchor="middle" fill="currentColor" opacity=".55">msg 3 · chunk 1 of 2</text><text x="40" y="296" font-size="11.5" fill="currentColor" opacity=".75">“fire in block 2” is 15 characters, so it does not fit — it goes as TWO chunks:</text><text x="40" y="318" font-size="11.5" fill="currentColor" opacity=".6">chunk 1</text><text x="112" y="318" font-size="11.5" fill="#17a06b" font-family="ui-monospace,Consolas,monospace">CA:victor__DBfire in b</text><text x="352" y="318" font-size="11" fill="currentColor" opacity=".6">22 bytes</text><text x="40" y="338" font-size="11.5" fill="currentColor" opacity=".6">chunk 2</text><text x="112" y="338" font-size="11.5" fill="#17a06b" font-family="ui-monospace,Consolas,monospace">CA:victor__DJlock 2</text><text x="352" y="338" font-size="11" fill="currentColor" opacity=".6">19 bytes</text></svg><figcaption>One real alert, end to end. The admin is “victor”, the message is “fire in block 2”, and this is literally what goes on the air — the strings at the bottom were printed by the encoder, not worked out by hand. Note that 15 characters needed two packets like this, sent one after the other.</figcaption></figure>
+<figure class="fig"><svg viewBox="0 0 760 232" role="img" aria-label="A 31-byte BLE packet: 2 bytes of AD header, 26 bytes of name, 3 bytes of TX Power. Inside the name, 13 bytes of framing leave 9 for text." xmlns="http://www.w3.org/2000/svg"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker></defs><text x="40" y="26" font-size="12" fill="currentColor" opacity=".65">One legacy BLE packet — 31 bytes</text><rect x="40.0" y="36" width="43.9" height="42" rx="3" fill="none" stroke="currentColor" opacity=".45"/><rect x="83.9" y="36" width="570.2" height="42" rx="3" fill="#17a06b" fill-opacity=".14" stroke="#17a06b"/><rect x="654.0" y="36" width="65.8" height="42" rx="3" fill="none" stroke="currentColor" opacity=".45"/><text x="61.9" y="62" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">2</text><text x="368.9" y="56" font-size="13" text-anchor="middle" fill="#17a06b" font-weight="600">the name — 26 bytes</text><text x="368.9" y="72" font-size="11" text-anchor="middle" fill="currentColor" opacity=".65">all you get to send</text><text x="686.9" y="62" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">3</text><text x="61.9" y="98" font-size="10.5" text-anchor="middle" fill="currentColor" opacity=".55">AD header</text><text x="686.9" y="98" font-size="10.5" text-anchor="middle" fill="currentColor" opacity=".55">TX Power, added by the stack</text><line x1="83.9" y1="106" x2="83.9" y2="126" stroke="#17a06b" stroke-dasharray="3 3" opacity=".6"/><line x1="654.0" y1="106" x2="654.0" y2="126" stroke="#17a06b" stroke-dasharray="3 3" opacity=".6"/><text x="40" y="146" font-size="12" fill="currentColor" opacity=".65">Inside it, one Community Alert chunk</text><rect x="83.9" y="156" width="285.1" height="42" rx="3" fill="none" stroke="currentColor" opacity=".55"/><rect x="368.9" y="156" width="197.4" height="42" rx="3" fill="#17a06b" fill-opacity=".2" stroke="#17a06b"/><rect x="566.3" y="156" width="87.7" height="42" rx="3" fill="none" stroke="currentColor" stroke-dasharray="4 3" opacity=".4"/><text x="226.4" y="182" font-size="12" text-anchor="middle" fill="currentColor" opacity=".8">framing — 13</text><text x="467.6" y="182" font-size="12" text-anchor="middle" fill="#17a06b" font-weight="600">text — 9</text><text x="610.2" y="182" font-size="11" text-anchor="middle" fill="currentColor" opacity=".55">margin — 4</text><text x="226.4" y="216" font-size="10.5" text-anchor="middle" fill="currentColor" opacity=".55">CA: + 8-char sender tag + msgId + chunk info</text></svg><figcaption>Nine characters per chunk is not a design choice — it is what is left. This is also why the budget has been wrong twice: the two dashed bytes of margin are the only protection against a handset that appends one more AD structure of its own.</figcaption></figure>
+<figure class="fig"><svg viewBox="0 0 760 250" role="img" aria-label="A flare from phone A reaches B directly; B re-advertises it so C hears it, and C relays again to D, which is far outside A's range." xmlns="http://www.w3.org/2000/svg"><defs><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#17a06b"/></marker></defs><circle cx="150" cy="120" r="108" fill="none" stroke="currentColor" stroke-dasharray="5 5" opacity=".35"/><text x="150" y="243" font-size="11" text-anchor="middle" fill="currentColor" opacity=".55">A’s own Bluetooth range</text><rect x="133" y="96" width="34" height="56" rx="6" fill="none" stroke="#d1495b" stroke-width="2"/><circle cx="150" cy="142" r="2.6" fill="#d1495b"/><text x="150" y="86" font-size="13" text-anchor="middle" fill="#d1495b" font-weight="600">A</text><rect x="313" y="96" width="34" height="56" rx="6" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="330" cy="142" r="2.6" fill="currentColor"/><text x="330" y="86" font-size="13" text-anchor="middle" fill="currentColor" font-weight="600">B</text><rect x="493" y="96" width="34" height="56" rx="6" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="510" cy="142" r="2.6" fill="currentColor"/><text x="510" y="86" font-size="13" text-anchor="middle" fill="currentColor" font-weight="600">C</text><rect x="673" y="96" width="34" height="56" rx="6" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="690" cy="142" r="2.6" fill="currentColor"/><text x="690" y="86" font-size="13" text-anchor="middle" fill="currentColor" font-weight="600">D</text><line x1="172" y1="124" x2="305" y2="124" stroke="#17a06b" stroke-width="1.6" marker-end="url(#r)"/><line x1="352" y1="124" x2="485" y2="124" stroke="#17a06b" stroke-width="1.6" marker-end="url(#r)"/><line x1="532" y1="124" x2="665" y2="124" stroke="#17a06b" stroke-width="1.6" marker-end="url(#r)"/><text x="238" y="114" font-size="11" text-anchor="middle" fill="#17a06b">hears it</text><text x="418" y="114" font-size="11" text-anchor="middle" fill="#17a06b">re-advertises</text><text x="598" y="114" font-size="11" text-anchor="middle" fill="#17a06b">re-advertises</text><text x="150" y="176" font-size="11" text-anchor="middle" fill="#d1495b" font-weight="600">raises a flare</text><text x="598" y="176" font-size="11" text-anchor="middle" fill="currentColor" opacity=".7">beyond A’s range, still alerted</text></svg><figcaption>Every phone that hears a flare also re-advertises it, which is the whole mesh. Relays are queued because there is one advertisement slot — and our own flare outranks relaying anyone else's, since nobody else can send ours.</figcaption></figure>
+</div></div></section>
+<section><div class="sec"><h2>What bit us</h2><div class="body">
+<p class="lede">Real failures from this project. These make the best answers because they show judgement, not recall.</p>
+<div class="trap"><span class="tag">Removed twice</span><h3>Seeds over manufacturer data cannot work</h3><p>A 24-byte name plus a 24-byte manufacturer chunk is 48 bytes in a 31-byte scan response. The radio rejects the WHOLE advertisement, so the watch request or friend request never left either — the seed exchange did not merely fail, it took the handshake down with it. It sat unnoticed in <code class="k">WR:</code>/<code class="k">WA:</code> for a long time because the failure callback only reported flares. <code class="k">contact_seed_exchange_test.dart</code> now fails the build if it returns.</p></div>
+<div class="trap"><span class="tag">Edited, and nothing happened</span><h3>The constant that was not actually used</h3><p>The service UUID used to be written out separately inside <code class="k">hops_app.dart</code> and <code class="k">hops_share_page.dart</code>, while <code class="k">hops_constants.dart</code> held a DIFFERENT one that nothing imported. So changing the constant changed nothing at runtime — the two real copies kept their own value. There is one definition now, and every file that advertises or filters must import it rather than type it out.</p></div>
+<div class="trap"><span class="tag">Silent for weeks</span><h3>Features that picked their own byte limit</h3><p>Vibe Check set <code class="k">maxLength</code> to 24 and Study Bunny to 20 — the text budget, with no allowance for their own prefix and id framing. Ordinary input overflowed the packet, the radio rejected it asynchronously, and the report appeared locally while never leaving the phone.</p></div>
+<div class="trap"><span class="tag">Twice too high</span><h3>The community chunk budget</h3><p>It was 27, derived by assuming <code class="k">EMG:&lt;8&gt;:&lt;14&gt;</code> transmits — an upper bound nobody had observed at full length. Lowered to 24, then to 22 on 2 Nov 2026 when an admin reported alerts over ~10 characters never arriving: a chunk's name is 13 + text, so 11 characters produced the first FULL chunk at 24 bytes and that handset's real ceiling was 23.</p></div>
+<div class="trap"><span class="tag">Reads as a contradiction</span><h3>The first 1:1 chat needs Wi-Fi on</h3><p>Android gates classic-BT discovery results behind Location, and its location service leans on Wi-Fi scanning; a failing gate returns an empty result, never an error. It bites exactly once — after one connection each side has the other's MAC and connects directly. Say that the radio only needs to be ON, not joined to a network, and that no data is used.</p></div>
+<div class="trap"><span class="tag">Do not 'fix' it back</span><h3>RFCOMM sockets are deliberately insecure</h3><p>The secure variant silently kicks off OS-level bonding, which surfaced as an unsolicited “Pair with X?” dialog on every connection. Nothing here relies on bonding. Separately, <code class="k">BluetoothSocket.connect()</code> has no timeout and can hang forever — closing the socket is what unblocks it; cancelling the coroutine does not.</p></div>
+</div></div></section>
+<section><div class="sec"><h2>How to do it</h2><div class="body">
+<p class="lede">The one procedure that goes wrong if you skip a step.</p>
+<div class="run"><h3>Add a new advertisement prefix</h3><p class="when">Any time a feature needs to put something new on the air.</p><ol>
+<li><strong>Do the byte arithmetic first, every time.</strong> Your framing is prefix + any id + separators; what is left is <code class="k">advertisementTextBudget(overhead)</code>, and the whole name must satisfy <code class="k">advertisementNameFits()</code>.</li>
+<li>Add the prefix constant to <code class="k">hops_constants.dart</code>, next to the others.</li>
+<li>Add the encode/decode helpers there too, with the length clamping in the helper — not at the call site, where the next caller will forget it.</li>
+<li>Dispatch on it in <code class="k">hops_app.dart</code>'s prefix chain.</li>
+<li>Add the prefix to <code class="k">services/bluetooth_name_guard.dart</code>, or a payload string gets mistaken for the user's real Bluetooth name and saved as the “original”.</li>
+<li>Add it to <code class="k">bluetooth_name_guard_test.dart</code>'s expected list — that test asserts the guard covers every prefix the app dispatches on.</li>
+<li>Size the feature's input field from the budget, never from a number that looks right.</li>
+<li>Verify.<pre>cd client &amp;&amp; flutter analyze &amp;&amp; flutter test</pre></li>
+</ol>
+<p class="warn">Removing a prefix needs all three too: drop it from the guard, from the test's expected list, and from any literal payload assertion that used it.</p>
+</div>
+<div class="run"><h3>Test anything radio-related</h3><p class="when">Before claiming a BLE, RFCOMM or Nearby change works.</p><ol>
+<li>Install the same build on <strong>two physical devices</strong> — nothing in these paths can be proven by the test suite, and no amount of unit testing changes that.</li>
+<li>For a first 1:1 chat, switch <strong>Wi-Fi on at both ends</strong>. It is needed once, for discovery, and no data is used.</li>
+<li>Watch for the failure snackbar — a radio rejection now surfaces for every feature, not only flares.</li>
+<li>Say plainly whether something was device-verified. “Analyze passes” is not the same claim.</li>
+</ol>
+</div>
+</div></div></section>
+<section><div class="sec"><h2>Numbers</h2><div class="body">
+<p class="lede">Quotable, and all counted from the repository. Do not invent others on the day.</p>
+<div class="nums">
+<div class="num"><b>26</b><span>bytes — the hard ceiling for any advertisement name, in UTF-8</span></div>
+<div class="num"><b>31</b><span>bytes in a legacy BLE packet</span></div>
+<div class="num"><b>3</b><span>ways phones talk: BLE names, RFCOMM, Nearby Connections</span></div>
+<div class="num"><b>15 min</b><span>rotating presence-token window</span></div>
+<div class="num"><b>8</b><span>characters a sender tag is truncated to on the wire</span></div>
+<div class="num"><b>2048</b><span>bit RSA signature on flares, chunked across manufacturer data</span></div>
+</div></div></div></section>
+<section><div class="sec"><h2>Test yourself</h2><div class="body">
+<p class="lede">Answer out loud before opening each one.</p>
+<details class="qa"><summary>Why broadcast a name instead of opening a connection?</summary><div class="ans"><p>A flare has to reach everyone in range at once, and GATT is point-to-point — you would connect to each phone in turn, which is slower and far more fragile exactly when it matters.</p><p>A broadcast also needs no pairing, no accounts between the two devices and no prior relationship, so a stranger's phone can relay your emergency onward.</p></div></details>
+<details class="qa"><summary>What happens when two people raise a flare at the same time?</summary><div class="ans"><p>Both work. Alerts are keyed by their full advertisement string, so each gets its own notification id and they stack instead of overwriting.</p><p>Relays are queued because there is only one advertisement slot, and our own flare outranks relaying anyone else's — <code class="k">_ownFlareHoldsRadio</code> stays true across the stand-down window too. One siren plays for any number of alerts, and every alert self-expires in case a stand-down never arrives.</p></div></details>
+<details class="qa"><summary>How do you know a message actually went out?</summary><div class="ans"><p>You do not, from the Dart call — <code class="k">startAdvertising</code> returns before the radio has decided. The real answer comes back on <code class="k">onStartFailure</code>.</p><p>That is why over-long names are now refused before they reach the radio, and why failures are surfaced for every feature rather than only flares. An admin alert that was rejected used to look sent.</p></div></details>
+<details class="qa"><summary>Why can Radar not name everyone it sees?</summary><div class="ans"><p>Because the beacon carries a rotating token rather than a username — deliberately, so nobody can follow a device around campus.</p><p>A dot is named by trying each contact's stored seed against the token, and exactly one route puts a seed on file: the RFCOMM profile exchange on first 1:1 chat. A contact you have added but never chatted with is an anonymous dot. That is a known limitation, not an oversight.</p></div></details>
+<details class="qa"><summary>Could you send the seed over the air to fix that?</summary><div class="ans"><p>Not via manufacturer data — it cannot share a scan response with a name, and attempting it kills the whole advertisement including the handshake it was attached to. That was tried and removed twice.</p><p>The viable route is a dedicated chunked NAME payload with its own prefix, the way <code class="k">CM:</code> and <code class="k">DM:</code> already work: 24 bytes of seed is two base64 chunks, each needing a sender tag so the receiver knows whose it is.</p></div></details>
+<details class="qa"><summary>What happens if one chunk of a message goes missing?</summary><div class="ans"><p>Reassembly never completes and the message simply never appears — there is no error, because nobody is waiting for one.</p><p>There is no retransmit request, and that is a property of the channel rather than an oversight: this is a broadcast with no back-channel, so the receiver has no way to ask for a missing piece and the sender has nobody to ask. The answer is repetition instead — every chunk is re-advertised over several full cycles, and a longer message gets MORE cycles, not fewer, because it has more independent chances to lose one.</p></div></details>
+<details class="qa"><summary>Where does 26 bytes come from? Why not a round number?</summary><div class="ans"><p>It is what is left after subtracting things we do not control. A legacy BLE packet is 31 bytes. The name carries a 2-byte AD header, leaving 29. Many Android stacks append a 3-byte TX Power structure whether you ask for it or not, leaving 26.</p><p>It is not a design choice at any point — every number in that chain is fixed by the Bluetooth spec or by what handsets do. The one judgement call is that Community Alerts budget 22 rather than 26, keeping margin for a handset that appends one more structure of its own. We know that margin matters because the number has been too high twice.</p></div></details>
+<details class="qa"><summary>Show me where a message actually becomes an advertisement.</summary><div class="ans"><p><code class="k">encodeCommunityNameChunk</code> in <code class="k">hops_constants.dart</code> builds the name, and <code class="k">_advertiseWithName</code> in <code class="k">hops_app.dart</code> puts it on the radio.</p><p>The guard worth pointing at is in <code class="k">_advertiseWithName</code>: it calls <code class="k">advertisementNameFits()</code> and refuses an over-long name outright. That exists because the radio's own rejection arrives asynchronously, so without the guard the send looks successful and the message never exists for anyone else.</p></div></details>
+</div></div></section>
+<footer><p>Written from the Hops codebase on 2 November 2026 — CLAUDE.md, <code class="k">supabase/migrations/</code> and the source. If the code changes, this goes stale: check before quoting a number.</p></footer>
+</div>
+</body></html>

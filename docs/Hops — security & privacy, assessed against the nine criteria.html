@@ -1,0 +1,672 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}</style></head><body>
+<title>Hops — security &amp; privacy, assessed against the nine criteria</title>
+<style>
+:root{
+  --ground:#eafbfa; --surface:#ffffff; --surface-2:#f3fbfa;
+  --ink:#002020; --muted:#42696d; --faint:#6e9094;
+  --accent:#0e7a57; --deep:#10606f; --edge:#bbe2e1; --rule:#cfe9e8;
+  --strong:#136b45; --strong-bg:#e8f6ee;
+  --partial:#8f5712; --partial-bg:#fbf1e4;
+  --gap:#96302a; --gap-bg:#fbeceb;
+  --shadow:0 1px 2px rgba(0,40,44,.05), 0 10px 26px rgba(0,40,44,.07);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#04181c; --surface:#0b2b31; --surface-2:#0f353c;
+    --ink:#e3fbfa; --muted:#a8ccce; --faint:#7da6a9;
+    --accent:#4fd79b; --deep:#5fd9e4; --edge:#17474f; --rule:#143c43;
+    --strong:#5ad79a; --strong-bg:#0d2a22;
+    --partial:#eaa963; --partial-bg:#2a1f12;
+    --gap:#f08c80; --gap-bg:#2b1715;
+    --shadow:0 2px 4px rgba(0,0,0,.35), 0 14px 32px rgba(0,0,0,.45);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#04181c; --surface:#0b2b31; --surface-2:#0f353c;
+  --ink:#e3fbfa; --muted:#a8ccce; --faint:#7da6a9;
+  --accent:#4fd79b; --deep:#5fd9e4; --edge:#17474f; --rule:#143c43;
+  --strong:#5ad79a; --strong-bg:#0d2a22;
+  --partial:#eaa963; --partial-bg:#2a1f12;
+  --gap:#f08c80; --gap-bg:#2b1715;
+  --shadow:0 2px 4px rgba(0,0,0,.35), 0 14px 32px rgba(0,0,0,.45);
+}
+
+*{box-sizing:border-box;}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:16.5px; line-height:1.62; -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:68rem; margin:0 auto; padding:0 1.5rem 5rem;}
+
+header.mast{padding:3.2rem 0 1.7rem; border-bottom:2px solid var(--ink);}
+.kicker{
+  font-family:ui-monospace,"Cascadia Code",Consolas,monospace;
+  font-size:.72rem; letter-spacing:.18em; text-transform:uppercase;
+  color:var(--accent); margin:0 0 .9rem;
+}
+h1{
+  font-family:ui-serif,Georgia,"Times New Roman",serif;
+  font-weight:600; font-size:clamp(2rem,5vw,3.1rem); line-height:1.08;
+  letter-spacing:-.015em; margin:0; text-wrap:balance;
+}
+.scope{color:var(--muted); max-width:58ch; margin:1rem 0 0; font-size:1.02rem;}
+.scope strong{color:var(--ink);}
+
+/* Scoreboard --------------------------------------------------- */
+.board{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(13.5rem,1fr));
+  gap:1px; background:var(--edge); border:1px solid var(--edge);
+  border-radius:5px; overflow:hidden; margin:2rem 0 0;
+}
+.cell{background:var(--surface); padding:.85rem .95rem; display:grid; gap:.3rem;}
+.cell a{
+  text-decoration:none; color:var(--ink); font-weight:600; font-size:.95rem;
+  border-bottom:1px solid transparent;
+}
+.cell a:hover{border-bottom-color:var(--accent);}
+.cell a:focus-visible{outline:2px solid var(--deep); outline-offset:3px; border-radius:2px;}
+
+.chip{
+  justify-self:start; font-family:ui-monospace,Consolas,monospace;
+  font-size:.64rem; letter-spacing:.13em; text-transform:uppercase;
+  font-weight:700; padding:.16rem .45rem; border-radius:3px; border:1px solid;
+}
+.chip.s{color:var(--strong); background:var(--strong-bg); border-color:var(--strong);}
+.chip.p{color:var(--partial); background:var(--partial-bg); border-color:var(--partial);}
+.chip.g{color:var(--gap); background:var(--gap-bg); border-color:var(--gap);}
+
+/* Criterion cards ---------------------------------------------- */
+.crits{display:grid; gap:1.1rem; margin:1.6rem 0 0;}
+section.crit{
+  background:var(--surface); border:1px solid var(--edge); border-radius:6px;
+  box-shadow:var(--shadow); padding:1.3rem 1.4rem 1.4rem;
+  border-left:3px solid var(--edge); scroll-margin-top:1.5rem;
+}
+section.crit.s{border-left-color:var(--strong);}
+section.crit.p{border-left-color:var(--partial);}
+section.crit.g{border-left-color:var(--gap);}
+.crit-head{display:flex; flex-wrap:wrap; gap:.65rem; align-items:baseline;}
+.crit h2{
+  font-family:ui-serif,Georgia,serif; font-size:1.22rem; font-weight:600;
+  margin:0; letter-spacing:-.01em; text-wrap:balance;
+}
+.asked{
+  color:var(--faint); font-size:.9rem; font-style:italic; margin:.55rem 0 0;
+  max-width:68ch; padding-left:.85rem; border-left:2px solid var(--rule);
+}
+.crit .body{margin:1rem 0 0; display:grid; gap:.8rem;}
+.crit p{margin:0; max-width:70ch; color:var(--muted); font-size:.97rem;}
+.crit p strong{color:var(--ink); font-weight:650;}
+.crit ul{margin:0; padding-left:1.25rem; display:grid; gap:.5rem;}
+.crit li{color:var(--muted); font-size:.96rem; max-width:68ch;}
+.crit li strong{color:var(--ink); font-weight:650;}
+
+h3.mini{
+  font-family:ui-monospace,Consolas,monospace; font-size:.68rem;
+  letter-spacing:.14em; text-transform:uppercase; color:var(--deep);
+  margin:.4rem 0 -.2rem; font-weight:700;
+}
+.say{
+  background:var(--surface-2); border:1px solid var(--rule); border-radius:5px;
+  padding:.8rem .95rem; font-size:.95rem; color:var(--ink); max-width:72ch;
+}
+.say .lab{
+  display:block; font-family:ui-monospace,Consolas,monospace; font-size:.64rem;
+  letter-spacing:.14em; text-transform:uppercase; color:var(--accent);
+  font-weight:700; margin-bottom:.35rem;
+}
+.dont{background:var(--gap-bg); border-color:var(--gap);}
+.dont .lab{color:var(--gap);}
+
+code{
+  font-family:ui-monospace,"Cascadia Code",Consolas,monospace; font-size:.85em;
+  background:var(--surface-2); border:1px solid var(--rule); border-radius:3px;
+  padding:.08em .34em; color:var(--deep); word-break:break-word;
+}
+.say code,.dont code{background:var(--surface);}
+
+/* Fix list ------------------------------------------------------ */
+.fixes{
+  margin:1.4rem 0 0; display:grid; gap:1px; background:var(--edge);
+  border:1px solid var(--edge); border-radius:5px; overflow:hidden;
+}
+.fix{background:var(--surface); padding:.95rem 1.05rem; display:grid; gap:.3rem;}
+@media(min-width:760px){
+  .fix{grid-template-columns:5.5rem 1fr; gap:1.1rem; align-items:start;}
+}
+.fix .where{
+  font-family:ui-monospace,Consolas,monospace; font-size:.64rem;
+  letter-spacing:.12em; text-transform:uppercase; font-weight:700;
+  color:var(--gap); padding-top:.22rem;
+}
+.fix p{margin:0; font-size:.95rem; color:var(--muted); max-width:70ch;}
+.fix p strong{color:var(--ink);}
+
+hr.div{border:0; border-top:1px solid var(--rule); margin:3rem 0 0;}
+h2.band{
+  font-family:ui-monospace,Consolas,monospace; font-size:.74rem;
+  letter-spacing:.16em; text-transform:uppercase; color:var(--deep);
+  font-weight:700; margin:2.4rem 0 .3rem;
+}
+p.band-lede{color:var(--muted); margin:0; max-width:66ch;}
+footer{padding:2.6rem 0 0; color:var(--faint); font-size:.85rem; max-width:70ch;}
+footer p{margin:0;}
+@media(prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important;}}
+</style>
+<div class="wrap">
+
+<header class="mast">
+  <p class="kicker">Project Hops · Group 18 · assessed 4 Nov, revised 5 Nov 2026</p>
+  <h1>Security &amp; privacy, against the nine criteria</h1>
+  <p class="scope">Every claim below was checked against the code, not recalled.
+  Where Hops does the right thing there is a file to point at; where it does not,
+  it says so plainly. Revised 5 Nov after six fixes: <strong>no outright gaps remain</strong>, and four
+  criteria are answered without qualification. The five marked Partial each have a
+  named, bounded limitation rather than an omission — knowing which, and having a
+  sentence ready for each, is worth more than a defence that falls apart when
+  someone opens the repository.</p>
+</header>
+
+<div class="board">
+  <div class="cell"><span class="chip s">Strong</span><a href="#consent">1 · Consent to relay</a></div>
+  <div class="cell"><span class="chip p">Partial</span><a href="#privacy">2 · Plaintext on the air</a></div>
+  <div class="cell"><span class="chip p">Partial</span><a href="#security">3 · Encryption &amp; authentication</a></div>
+  <div class="cell"><span class="chip s">Strong</span><a href="#tracking">4 · Resistance to tracking</a></div>
+  <div class="cell"><span class="chip s">Strong</span><a href="#minimisation">5 · Data minimisation</a></div>
+  <div class="cell"><span class="chip p">Partial</span><a href="#control">6 · User control</a></div>
+  <div class="cell"><span class="chip s">Strong</span><a href="#resources">7 · Resource usage</a></div>
+  <div class="cell"><span class="chip p">Partial</span><a href="#abuse">8 · Abuse prevention</a></div>
+  <div class="cell"><span class="chip p">Partial</span><a href="#legal">9 · POPIA &amp; GDPR</a></div>
+</div>
+
+<div class="crits">
+
+<section class="crit s" id="consent">
+  <div class="crit-head"><span class="chip s">Strong</span><h2>1 · Consent to becoming a relay</h2></div>
+  <p class="asked">A person's phone should not secretly become a relay node without their knowledge.</p>
+  <div class="body">
+    <h3 class="mini">What is actually true</h3>
+    <p><strong>A phone without Hops installed never relays anything.</strong> Relaying
+    is app logic — read the prefix, check the seen-before set, re-advertise the exact
+    payload. A device with no Hops on it is a passive radio: it cannot parse the
+    payload and has nothing to re-broadcast. The network is made of Hops installs only.</p>
+    <p>But <strong>every</strong> Hops install relays, automatically, with no switch to
+    turn it off. The source says so in as many words — a device between the sender and a
+    far phone <em>becomes an unwitting relay hop simply by having Hops open</em>. Only
+    Emergency Flares, their cancellations, and Lost &amp; Found posts are relayed;
+    presence beacons deliberately are not, because relaying those would make Watch Me
+    report distance-to-relayer instead of distance-to-buddy.</p>
+    <h3 class="mini">What counts in our favour</h3>
+    <ul>
+      <li>The relay is <strong>bounded and cannot loop</strong>. Each device relays
+      each distinct flare string at most once, ever, keyed on the same seen-before set
+      the receiver already uses for dedup. There is no hop-count field because there is
+      no spare byte for one, so the spread is bounded by how many devices hear it.</li>
+      <li>A <strong>permanent notification</strong> is on screen the whole time —
+      <code>Hops is active · Scanning for emergency flares…</code>. Android forces that
+      disclosure for a foreground service, and it is honest disclosure that the radio
+      is working.</li>
+      <li>The Terms do disclose relaying <strong>for Lost &amp; Found</strong>: posts are
+      <em>relayed one hop further over Bluetooth</em>.</li>
+    </ul>
+    <h3 class="mini">Fixed 5 Nov 2026</h3>
+    <p>Section 6 of the Terms now discloses flare relaying in full, before anyone accepts
+    them: that your device re-sends alerts raised by people you do not know, that it does
+    so once per distinct alert so it cannot loop or be used to flood you, that it only
+    ever relays broadcast alerts and never your private messages, that it happens in the
+    background under the ongoing notification, and that a device without Hops relays
+    nothing. The same explanation is on the public website's privacy page, so it is
+    readable <em>before</em> installing rather than only after.</p>
+    <p>What is still true: relaying <strong>cannot be switched off</strong>. The
+    disclosure is now honest about that too, and says that opting out means signing out
+    or uninstalling. See criterion 6.</p>
+    <div class="say"><span class="lab">Say this</span>A phone without Hops can never
+    relay — relaying is our app's logic, not a Bluetooth feature. Among Hops users it is
+    on by default, and Section 6 of our Terms spells out exactly what that means before
+    you accept them. It is not switchable, which is a deliberate safety choice: a flare
+    that only reaches one floor is not much of a flare. The next thing we would build is
+    a settings toggle, defaulting to on.</div>
+    <div class="say dont"><span class="lab">Do not claim</span>That relaying is opt-in,
+    or that it can be turned off. It is disclosed and bounded, not optional.</div>
+  </div>
+</section>
+
+<section class="crit p" id="privacy">
+  <div class="crit-head"><span class="chip p">Partial</span><h2>2 · What travels in plaintext</h2></div>
+  <p class="asked">Avoid transmitting names, phone numbers, device identifiers, GPS locations, or message contents in plaintext.</p>
+  <div class="body">
+    <h3 class="mini">Clean on three of the five</h3>
+    <ul>
+      <li><strong>No GPS, anywhere in the codebase.</strong> No geolocation package, no
+      latitude or longitude, no coordinates. Study Bunny's location is a
+      <strong>one-byte index</strong> into a fixed list of campus venues — "Venue 7",
+      not a position — and it rides manufacturer data because the name is already full.</li>
+      <li><strong>No phone numbers</strong> are collected or transmitted at all.</li>
+      <li><strong>The idle beacon carries no name.</strong> It broadcasts
+      <code>HPS:</code> plus a rotating token — see criterion 4.</li>
+    </ul>
+    <h3 class="mini">Where plaintext does go out</h3>
+    <ul>
+      <li>Handshake and addressing payloads carry <strong>truncated usernames</strong> in
+      the clear: friend requests, watch-buddy requests, the chat ping, and the flare's own
+      sender tag. Eight characters, readable by any scanner.</li>
+      <li><strong>The payload becomes the phone's system Bluetooth name.</strong> This is
+      the one worth volunteering before anyone finds it. The library has no separate BLE
+      local-name field, so advertising <code>EMG:victor:help</code> literally renames the
+      handset to that string — visible in the Bluetooth settings of <em>every</em> nearby
+      device, not only Hops users, and cached in the paired list where a bond exists.
+      <code>bluetooth_name_guard.dart</code> restores the real name afterwards, persists
+      it so an app kill cannot lose it, and refuses to record a payload string as the
+      original. But while an advertisement is on the air the name <em>is</em> the
+      protocol, so it is visible then by construction.</li>
+      <li>The server still holds a <strong>plaintext <code>email</code> column</strong>
+      alongside the encrypted one that <code>0021</code> added.
+      <code>0026_retire_plaintext_email.sql</code> was written on 5 Nov and drops it,
+      rewriting the eight functions that read or write it — but it is deliberately
+      <strong>not applied yet</strong>. It is irreversible, and it is gated on both
+      encryption keys being stored off the database first: once the plaintext is gone, a
+      lost key means nobody can sign in by email or reset a password, with no recovery
+      path. Rushing that days before a demonstration buys nothing.</li>
+    </ul>
+    <div class="say"><span class="lab">Say this</span>No GPS, no phone numbers, no message
+    contents in the clear, and the idle beacon is a rotating pseudonym rather than a name.
+    What is in the clear is an eight-character username tag inside handshakes — and because
+    this library puts the payload in the device's own Bluetooth name, that tag is briefly
+    visible to any nearby device. Removing it entirely means moving payloads off the name,
+    which is the architectural change we would make next.</div>
+    <div class="say"><span class="lab">Fixed 5 Nov 2026</span>The rename is now
+    disclosed. Section 5 of the Terms explains that while Hops is sending, the phone's
+    Bluetooth name is temporarily set to the message, that nearby devices without Hops
+    may display it, that some messages contain the first characters of your username, and
+    that the real name is restored automatically. The website's privacy page says the same
+    thing before you install.</div>
+    <div class="say dont"><span class="lab">Do not claim</span>That nothing identifying is
+    broadcast, or that emails are encrypted at rest. The sender tag on a flare is a real,
+    if truncated, username; and until <code>0026</code> is applied the plaintext email
+    column is still there.</div>
+  </div>
+</section>
+
+<section class="crit p" id="security">
+  <div class="crit-head"><span class="chip p">Partial</span><h2>3 · Encryption and authentication</h2></div>
+  <p class="asked">Messages should be encrypted and authenticated so someone cannot impersonate another node, inject fake messages, or modify messages being relayed.</p>
+  <div class="body">
+    <h3 class="mini">What is genuinely signed</h3>
+    <p>Emergency Flares and admin Official Alerts carry <strong>RSA-2048
+    signatures</strong>. The keypair is generated on the device at sign-up, the public
+    half goes to the server for distribution, and <strong>the private key never leaves
+    secure storage</strong>. The signature is too big for one advertisement, so it is
+    chunked across manufacturer data on successive broadcasts. Official Alerts are
+    additionally dropped unless the sender tag resolves to a cached account with the
+    admin role.</p>
+    <h3 class="mini">The limitation to volunteer first</h3>
+    <p><strong>A relayed flare carries no signature.</strong> Only the originating device
+    signs; a relay re-broadcasts the plain name for range and has no way to re-sign on the
+    original sender's behalf. So verification only holds <strong>within direct range of
+    whoever triggered the alert</strong> — beyond that, a flare is an unauthenticated
+    string. The code already records this as a known, accepted limitation rather than
+    pretending otherwise.</p>
+    <h3 class="mini">Encrypted, with limits already written down</h3>
+    <p>Direct messages sent over BLE <em>are</em> encrypted: a key derived from both
+    devices' rotating seeds, a fresh random nonce from a cryptographically secure source,
+    and an HMAC-SHA256 counter-mode keystream XORed against the plaintext — the shape of a
+    standard key-derivation construction, built on a vetted hash library rather than
+    invented. Its documented limits: <strong>no authentication tag</strong> (one would
+    cost 8–16 of roughly 96 usable bytes), <strong>no forward secrecy</strong>, and
+    <strong>a mutual contact can derive the key</strong>. It stops a stranger with a
+    scanner, which is the actual threat; it does not stop a mutual friend.</p>
+    <h3 class="mini">A claim we corrected about ourselves</h3>
+    <p>A comment in <code>hops_constants.dart</code> used to say the rotating seed was
+    exchanged "over an already-encrypted chat session". <strong>It was not</strong>, and
+    that was fixed on 5 Nov. The protection there is that the seed never rides a
+    <em>broadcast</em>, so a passive scanner never sees it — not that the link is
+    confidential. Worth mentioning unprompted: finding and correcting an overstatement in
+    your own documentation is a better answer than never having made one.</p>
+    <h3 class="mini">Not encrypted</h3>
+    <p>The main 1:1 chat runs over <strong>deliberately insecure RFCOMM</strong> with no
+    application-layer encryption. The insecure variant was chosen because the secure one
+    silently triggers OS pairing, which surfaced as an unsolicited "Pair with X?" dialog
+    on every connection. The consequence is that chat content is plaintext over the air.</p>
+    <div class="say"><span class="lab">Say this</span>Our highest-stakes messages — flares
+    and official alerts — are RSA-2048 signed, and the private key never leaves the device.
+    Two honest limits: a relayed flare loses the signature, because a relay cannot re-sign
+    for someone else, so authentication holds only within direct range of the originator;
+    and 1:1 chat is unencrypted because we chose insecure RFCOMM to avoid forcing a pairing
+    dialog. Both are written in the source as known limitations.</div>
+    <div class="say dont"><span class="lab">Do not claim</span>That messages cannot be
+    forged or modified in transit. Outside the originator's direct range a flare is
+    unauthenticated, and the BLE direct-message cipher has no integrity tag — tampering
+    produces garbage rather than a detected failure.</div>
+  </div>
+</section>
+
+<section class="crit s" id="tracking">
+  <div class="crit-head"><span class="chip s">Strong</span><h2>4 · Resistance to movement tracking</h2></div>
+  <p class="asked">Bluetooth identifiers can potentially be used to follow someone's movements. Use rotating or pseudonymous identifiers where appropriate.</p>
+  <div class="body">
+    <p>This is the criterion Hops answers best, and it was designed for the exact threat
+    the question describes. The idle beacon broadcasts <code>HPS:</code> plus a
+    <strong>rotating token</strong>, never a username.</p>
+    <ul>
+      <li>Each device holds a private seed in secure storage that is
+      <strong>never transmitted</strong>.</li>
+      <li>The token is that seed mixed with a coarse time-window index, so it changes on
+      its own schedule with no coordination between devices.</li>
+      <li>The window is <strong>15 minutes</strong>, the same order of magnitude as the
+      Apple/Google Exposure Notification rolling identifiers this is modelled on — short
+      enough to defeat logging beacons at fixed campus points to reconstruct someone's
+      day.</li>
+      <li>Only a device that already holds the <em>same</em> seed can recompute the token
+      and recognise a beacon as a known contact. Everyone else sees an opaque, changing
+      string.</li>
+    </ul>
+    <p>There is a real cost we accepted for this, and it is a good thing to raise
+    yourself: because the beacon is a pseudonym, <strong>Radar cannot name a contact you
+    have never chatted with</strong>. Seeds are exchanged only on a first 1:1 chat, so an
+    added-but-never-messaged contact shows as an anonymous dot. We chose anonymity over
+    convenience.</p>
+    <div class="say"><span class="lab">Say this</span>Our idle broadcast is a rotating
+    pseudonym on a 15-minute window, derived from a seed that never leaves the phone — the
+    same approach as COVID exposure notification. You cannot follow someone across campus
+    by logging it. We paid for that: Radar shows a contact you have never chatted with as
+    an unnamed dot, because only a chat exchanges the seed needed to resolve them.</div>
+    <div class="say dont"><span class="lab">Do not claim</span>That no stable identifier is
+    ever observable. The chat ping deliberately uses a truncated plaintext username instead
+    of a token, because you cannot know a contact's token before a first chat — a scoped,
+    documented departure.</div>
+  </div>
+</section>
+
+<section class="crit s" id="minimisation">
+  <div class="crit-head"><span class="chip s">Strong</span><h2>5 · Data minimisation at relays</h2></div>
+  <p class="asked">Relay nodes should ideally know only what they need to forward a message, rather than being able to read every message.</p>
+  <div class="body">
+    <p>The worry behind this question does not arise in Hops, because of how the
+    architecture divides up. <strong>Only broadcast messages are ever relayed</strong>,
+    and they are the ones meant for everybody:</p>
+    <ul>
+      <li><strong>Emergency Flares and Lost &amp; Found</strong> are relayed — and both are
+      intended to reach as many people as possible. A relay reads a flare, which is the
+      point of a flare.</li>
+      <li><strong>1:1 chat never transits a third device.</strong> It is a direct
+      point-to-point RFCOMM socket between the two phones. There is no relay to be trusted
+      or distrusted.</li>
+      <li><strong>BLE direct messages are encrypted before transmission</strong>, so a
+      scanner or an intermediate device sees ciphertext.</li>
+      <li><strong>The server holds no message content of any kind</strong> — not chats,
+      tasks, vibes or study tags. That is also the honest ceiling on our admin statistics,
+      and the screen says so rather than implying nobody uses the app.</li>
+    </ul>
+    <div class="say"><span class="lab">Say this</span>A relay only ever forwards things that
+    are broadcast by design — emergency flares and lost-and-found posts. Private messages
+    never pass through a third phone at all: chat is a direct socket between two devices,
+    and BLE direct messages are encrypted before they leave. There is no position in our
+    network from which you could read everyone's traffic.</div>
+  </div>
+</section>
+
+<section class="crit p" id="control">
+  <div class="crit-head"><span class="chip p">Partial</span><h2>6 · User control</h2></div>
+  <p class="asked">People should be able to leave the network, disable relaying, delete stored data, and understand what their device is doing.</p>
+  <div class="body">
+    <ul>
+      <li><strong>Take your data out.</strong> Export writes every local table to a JSON
+      file the user chooses the location of. Import merges it back and never overwrites a
+      local row, so restoring an old backup onto a phone still in use loses nothing, and
+      the same file twice is a no-op.</li>
+      <li><strong>Delete it.</strong> Log Out and Delete Account both wipe the device behind
+      a confirmation that names what is lost — and both now <strong>offer an export
+      first</strong>, because there is no server copy to fall back on.</li>
+      <li><strong>Moderation never deletes a user's data.</strong> A ban removes network
+      access and the session token; messages, contacts and tasks survive. An unban exists,
+      so destroying data irreversibly as a side effect of a reversible decision is not a
+      trade any moderator was offered.</li>
+      <li><strong>Features are individually switchable</strong>, and broadcasting your real
+      username is a separate, timed mode that <strong>turns itself off after ten
+      seconds</strong> — a switch someone can forget to flip back is exactly what stays on
+      all day.</li>
+      <li><strong>Understand what it is doing.</strong> The foreground notification states
+      it is scanning for emergency flares. Speech toggles all default off, including the one
+      that would say a contact's name aloud.</li>
+    </ul>
+    <h3 class="mini">The one that is missing</h3>
+    <p>The question names four controls. Three are implemented well. The fourth,
+    <strong>disable relaying</strong>, does not exist — which is why this criterion is
+    marked Partial rather than Strong, even though everything else here is strong. As of
+    5 Nov it is at least <em>disclosed</em> rather than silent (criterion 1), and the
+    Terms say outright that opting out means signing out or uninstalling. A toggle
+    defaulting to on is the obvious next build.</p>
+    <div class="say"><span class="lab">Say this</span>Export, import, and two different kinds
+    of delete, each behind a confirmation that names what goes — and we prompt an export
+    before either. Those are the POPIA access and erasure rights, implemented in the app and
+    working offline. Leaving is signing out or uninstalling. The honest gap is relaying:
+    it is disclosed in the Terms but there is no switch for it yet.</div>
+  </div>
+</section>
+
+<section class="crit s" id="resources">
+  <div class="crit-head"><span class="chip s">Strong</span><h2>7 · Battery, storage and data</h2></div>
+  <p class="asked">Don't silently consume someone's battery, storage, or mobile data.</p>
+  <div class="body">
+    <ul>
+      <li><strong>Nothing is silent.</strong> The foreground service cannot run without a
+      persistent, non-dismissable notification — Android guarantees the user is told.</li>
+      <li><strong>Backgrounding stands the radio down.</strong> When the app goes to the
+      background with no watch buddies and no active flare, advertising stops and the real
+      Bluetooth name is restored. It keeps <em>listening</em>, because hearing a flare while
+      backgrounded is the entire reason the service exists.</li>
+      <li><strong>Competing radios yield to each other.</strong> Entering Hops Share pauses
+      the BLE advertise and scan timers; both want the same radio.</li>
+      <li><strong>Mobile data is close to nil.</strong> Every peer feature is Bluetooth and
+      uses none. The only network traffic is identity and moderation sync, plus the Community
+      Alerts catch-up poll — small text requests, no media, nothing uploaded in the
+      background.</li>
+      <li><strong>Storage is bounded by use and under the user's control</strong> — a local
+      database of text rows, with export and delete both available.</li>
+    </ul>
+    <div class="say"><span class="lab">Say this</span>The scan runs in a foreground service,
+    which Android will not let us hide — there is a permanent notification saying what it is
+    doing. We stop advertising when the app is backgrounded unless you are actively being
+    watched or have a flare up, and peer features use no mobile data at all.</div>
+  </div>
+</section>
+
+<section class="crit p" id="abuse">
+  <div class="crit-head"><span class="chip p">Partial</span><h2>8 · Abuse prevention</h2></div>
+  <p class="asked">Consider spam, harassment, malicious broadcasts, misinformation, and denial-of-service attacks when designing the protocol.</p>
+  <div class="body">
+    <h3 class="mini">In place</h3>
+    <ul>
+      <li>A <strong>profanity filter</strong> on five input surfaces, including community
+      alerts, chat, Lost &amp; Found and Study Bunny.</li>
+      <li><strong>Reporting and moderation that actually bites.</strong> Ban and suspend are
+      enforced at sign-in <em>and</em> at launch, and the verdict is persisted — so
+      force-closing the app no longer restores access, which it used to.</li>
+      <li><strong>Wrongful reporting is itself actionable.</strong> A reporter can be
+      flagged, so the reporting tool is not a harassment tool.</li>
+      <li><strong>Official Alerts are restricted</strong> to accounts with the admin role and
+      signature-checked, so a student cannot forge a campus-wide announcement in range of the
+      verifier.</li>
+      <li><strong>The spread is bounded by construction.</strong> Each distinct payload is
+      relayed at most once per device and chunked payloads have a hard eight-chunk ceiling,
+      so there is no amplification loop to exploit.</li>
+    </ul>
+    <h3 class="mini">Open weaknesses</h3>
+    <ul>
+      <li><strong>No rate limit on raising a flare.</strong> Nothing stops one account
+      triggering repeatedly; the alarm is engineered to be impossible to ignore, which cuts
+      both ways.</li>
+      <li><strong>Sender tags are eight characters.</strong> Two users whose usernames share
+      those first eight can cancel each other's alerts. Inherent to the wire format, not
+      fixable in the notification layer — and the reason the server's username uniqueness is
+      deliberately case-insensitive.</li>
+      <li><strong>Unauthenticated relays admit injection</strong> beyond the originator's
+      direct range. See criterion 3.</li>
+      <li><strong>A device that never goes online cannot learn it was moderated.</strong>
+      Nothing in the local Bluetooth data plane consults the server, by design. The launch
+      gate narrows this to "one successful poll, ever", which is the best this architecture
+      allows.</li>
+    </ul>
+    <div class="say"><span class="lab">Say this</span>Profanity filtering, reporting, enforced
+    bans and suspensions, flagging for wrongful reports, and admin-only signed alerts. The
+    spread cannot amplify, because each device forwards a given payload once. What we do not
+    have is a rate limit on raising a flare, and an eight-character sender tag means two
+    similar usernames can interfere — both known, both bounded.</div>
+  </div>
+</section>
+
+<section class="crit p" id="legal">
+  <div class="crit-head"><span class="chip p">Partial</span><h2>9 · POPIA and GDPR</h2></div>
+  <p class="asked">Depending on what information you collect and where the system operates, privacy laws such as POPIA in South Africa or GDPR may apply.</p>
+  <div class="body">
+    <p>This was our weakest area on 4 Nov. Six fixes on 5 Nov closed most of it; what
+    remains is one placeholder that only you can fill in.</p>
+    <h3 class="mini">What exists now</h3>
+    <ul>
+      <li><strong>A published privacy policy</strong> — <code>website/privacy.html</code>,
+      linked from every page's footer and called out in a note box on the download page, so
+      it is readable <em>before</em> installing. It names what is collected and what never
+      leaves the device, explains the Bluetooth rename and the relaying, gives retention
+      periods, and points at the Information Regulator.</li>
+      <li><strong>POPIA and GDPR are named explicitly</strong>, with the access, correction
+      and erasure rights mapped to the screens that implement them — Export My Data, Edit
+      Identity, Delete Account — rather than described in the abstract.</li>
+      <li><strong>Stated retention periods</strong> for each category, including that
+      emailed sign-in codes expire within minutes and are never stored readably.</li>
+      <li><strong>The Terms are no longer stale.</strong> Section 6 no longer promises
+      <em>Silent SOS</em>; it now describes the two triggers that actually exist (the Quick
+      Settings tile and the app-icon shortcut) and that both confirm before sending.</li>
+      <li><strong>Data minimisation is real and demonstrable</strong>, which is the
+      substance POPIA asks about: a username, an email and a salted password hash, and no
+      message content at all.</li>
+    </ul>
+    <h3 class="mini">What is still outstanding</h3>
+    <ul>
+      <li><strong>The information officer is a placeholder.</strong> POPIA requires a named,
+      reachable person. <code>privacy.html</code> carries a <code>TODO</code> and a
+      placeholder address, because inventing a name would be worse than leaving the slot
+      visible. <strong>Fill this in before the site goes in front of real users</strong> —
+      a policy naming an unreachable contact is worse than no policy.</li>
+      <li><strong>Emails are not yet encrypted at rest</strong>, strictly speaking. The
+      encrypted column exists and is populated; the plaintext one is still beside it until
+      <code>0026</code> is applied. See criterion 2.</li>
+    </ul>
+    <p>One Terms claim survives checking, and it is worth knowing which: Section 17 says
+    Vibe Check, Study Bunny and Lost &amp; Found do not attach your identity to what you
+    post. <strong>That is true on the wire.</strong> A vibe tag carries a venue and a level
+    with no sender, and a study tag carries a <strong>randomly generated four-character
+    session id</strong>, not a username.</p>
+    <div class="say"><span class="lab">Say this</span>We collect a username, an email and a
+    salted password hash, and no message content — so there is very little personal information
+    to govern, and export and delete already give a user the access and erasure rights POPIA
+    grants. We publish a privacy policy that names POPIA and maps each right to the screen
+    that implements it. The one thing still open is appointing a named information officer,
+    which is a decision for the group rather than a piece of code.</div>
+    <div class="say dont"><span class="lab">Do not claim</span>Full POPIA compliance. We now
+    have the policy, the named rights and the retention periods — but the information officer
+    is still a placeholder, and that is one of POPIA's explicit requirements. Say
+    "substantially there, with one field left to fill in", which is true and checkable.</div>
+  </div>
+</section>
+
+</div>
+
+<hr class="div" />
+<h2 class="band">The six fixes, done 5 Nov 2026</h2>
+<p class="band-lede">Five are live. The sixth is written and deliberately held, for a
+reason worth being able to explain.</p>
+<div class="fixes">
+  <div class="fix">
+    <span class="where" style="color:var(--strong)">Done</span>
+    <p><strong>The inaccurate comment is corrected.</strong>
+    <code>hops_constants.dart</code> no longer claims the rotating seed is exchanged over
+    "an already-encrypted chat session". It now states that the socket is deliberately
+    insecure RFCOMM, why (the secure variant forces an OS pairing dialog), and what the
+    actual protection is: the seed never rides a broadcast, so a passive scanner never
+    sees it.</p>
+  </div>
+  <div class="fix">
+    <span class="where" style="color:var(--strong)">Done</span>
+    <p><strong>The Bluetooth rename is disclosed.</strong> Terms Section 5 explains that
+    while Hops is sending, the phone's Bluetooth name becomes the message; that devices
+    without Hops may display it; that some messages carry the first characters of your
+    username; and that the real name is restored automatically. It also now describes the
+    idle rotating identifier, so the good news sits next to the caveat.</p>
+  </div>
+  <div class="fix">
+    <span class="where" style="color:var(--strong)">Done</span>
+    <p><strong>Silent SOS is gone from the Terms</strong> — from Section 6 and from two
+    other places that still listed it. Section 6 now names the two triggers that exist,
+    the Quick Settings tile and the app-icon shortcut, and says both confirm first.
+    <em>Correction to the 4 Nov assessment:</em> the Quick Settings tile was never
+    removed, only the volume-key gesture and the settings page were. The Terms were using
+    a retired name, not promising a missing feature.</p>
+  </div>
+  <div class="fix">
+    <span class="where" style="color:var(--strong)">Done</span>
+    <p><strong>Relaying is disclosed.</strong> Terms Section 6 covers flares, not just
+    Lost &amp; Found: that your device re-sends strangers' alerts, once each so it cannot
+    loop, only for broadcast alerts and never private messages, in the background under
+    the ongoing notification — and that opting out means signing out, because there is
+    still no toggle.</p>
+  </div>
+  <div class="fix">
+    <span class="where" style="color:var(--strong)">Done</span>
+    <p><strong>The privacy policy is published.</strong>
+    <code>website/privacy.html</code>, linked from all six footers and flagged in a note
+    box above the download button. Names POPIA and GDPR, maps each right to the screen
+    that implements it, states retention periods, and explains both the rename and the
+    relaying before anyone installs. <strong>One placeholder remains:</strong> the
+    information officer's name and mailbox, which POPIA requires and which only the group
+    can decide.</p>
+  </div>
+  <div class="fix">
+    <span class="where" style="color:var(--partial)">Held</span>
+    <p><strong>The plaintext email column: migration written, not applied.</strong>
+    <code>0026_retire_plaintext_email.sql</code> drops it and rewrites the eight functions
+    that read or write it. Held deliberately, because it is irreversible and gated on both
+    encryption keys being stored off the database — which is still unticked. Once the
+    plaintext is gone, a lost key means nobody can sign in by email or reset a password,
+    with no recovery path. Applying it days before an assessment risks "nobody can log in"
+    for no visible gain.</p>
+    <p>Writing it turned up something worth knowing: <strong><code>0021</code>'s own list
+    of readers to rewrite was wrong in both directions.</strong> It missed
+    <code>get_password_salt_by_email</code> — which every email sign-in calls first, so
+    following that list would have broken sign-in for everyone — and it named
+    <code>admin_list_users</code>, which does not exist in this schema. The real list was
+    derived by scanning every function definition in the repository, and
+    <code>0026</code>'s header records both the list and the method.</p>
+  </div>
+</div>
+
+<h2 class="band">What to do next</h2>
+<p class="band-lede">Two items, neither of them code.</p>
+<div class="fixes">
+  <div class="fix">
+    <span class="where">You</span>
+    <p><strong>Name an information officer</strong> and put a monitored mailbox in
+    <code>privacy.html</code>, replacing the <code>TODO</code>. This is the last thing
+    standing between "good data practices" and being able to say the POPIA paperwork is
+    done.</p>
+  </div>
+  <div class="fix">
+    <span class="where">You</span>
+    <p><strong>Store both email encryption keys outside the database</strong> — a
+    password manager, not a repo file, and not only in Vault, which lives in the database
+    it is protecting. That unblocks <code>0026</code>, and it is worth doing whether or
+    not you ever apply it.</p>
+  </div>
+</div>
+<footer>
+  <p>Assessed against the code on 4 Nov 2026 and revised on 5 Nov after six fixes — the
+  seven role guides carry the detail behind each area. Where this document says "the source
+  says", that is a code comment, not a paraphrase: the architecture's limits were written
+  down by the people who built it, which is the single most useful thing to be able to show.
+  Two of the six fixes were corrections to our own documentation rather than to the system,
+  which is worth saying out loud: the engineering was sounder than the claims made about
+  it.</p>
+</footer>
+</div>
+
+</body></html>

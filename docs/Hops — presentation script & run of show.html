@@ -1,0 +1,686 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Hops — presentation script &amp; run of show</title>
+<style>
+:root{
+  --ground:#eafbfa; --surface:#ffffff; --surface-2:#f3fbfa;
+  --ink:#002020; --muted:#42696d; --faint:#6e9094;
+  --accent:#0e7a57; --deep:#10606f; --edge:#bbe2e1; --rule:#cfe9e8;
+  --p1:#0e7a57; --p1-bg:#e7f5ef;
+  --p2:#8a5a12; --p2-bg:#fbf2e3;
+  --adm:#7b2d8e; --adm-bg:#f6ebf8;
+  --warn:#96302a; --warn-bg:#fbeceb;
+  --ok:#136b45; --ok-bg:#e8f6ee;
+  --shadow:0 1px 2px rgba(0,40,44,.05), 0 10px 26px rgba(0,40,44,.07);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#04181c; --surface:#0b2b31; --surface-2:#0f353c;
+    --ink:#e3fbfa; --muted:#a8ccce; --faint:#7da6a9;
+    --accent:#4fd79b; --deep:#5fd9e4; --edge:#17474f; --rule:#143c43;
+    --p1:#5ad79a; --p1-bg:#0d2a22;
+    --p2:#eaa963; --p2-bg:#2a1f12;
+    --adm:#d79bea; --adm-bg:#241630;
+    --warn:#f08c80; --warn-bg:#2b1715;
+    --ok:#5ad79a; --ok-bg:#0d2a22;
+    --shadow:0 2px 4px rgba(0,0,0,.35), 0 14px 32px rgba(0,0,0,.45);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#04181c; --surface:#0b2b31; --surface-2:#0f353c;
+  --ink:#e3fbfa; --muted:#a8ccce; --faint:#7da6a9;
+  --accent:#4fd79b; --deep:#5fd9e4; --edge:#17474f; --rule:#143c43;
+  --p1:#5ad79a; --p1-bg:#0d2a22;
+  --p2:#eaa963; --p2-bg:#2a1f12;
+  --adm:#d79bea; --adm-bg:#241630;
+  --warn:#f08c80; --warn-bg:#2b1715;
+  --ok:#5ad79a; --ok-bg:#0d2a22;
+  --shadow:0 2px 4px rgba(0,0,0,.35), 0 14px 32px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:16.5px; line-height:1.6; -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:74rem; margin:0 auto; padding:0 1.4rem 5rem;}
+
+header.mast{padding:3rem 0 1.5rem; border-bottom:2px solid var(--ink);}
+.kicker{
+  font-family:ui-monospace,"Cascadia Code",Consolas,monospace;
+  font-size:.72rem; letter-spacing:.17em; text-transform:uppercase;
+  color:var(--accent); margin:0 0 .85rem;
+}
+h1{
+  font-family:ui-serif,Georgia,"Times New Roman",serif; font-weight:600;
+  font-size:clamp(2rem,5vw,3rem); line-height:1.08; letter-spacing:-.015em;
+  margin:0; text-wrap:balance;
+}
+.scope{color:var(--muted); max-width:60ch; margin:1rem 0 0;}
+.scope strong{color:var(--ink);}
+
+h2.band{
+  font-family:ui-monospace,Consolas,monospace; font-size:.74rem;
+  letter-spacing:.16em; text-transform:uppercase; color:var(--deep);
+  font-weight:700; margin:3rem 0 .35rem;
+}
+p.lede{color:var(--muted); margin:0 0 1.1rem; max-width:66ch;}
+
+/* Phone legend + chips */
+.legend{display:flex; flex-wrap:wrap; gap:.5rem; margin:1rem 0 0;}
+.chip{
+  font-family:ui-monospace,Consolas,monospace; font-size:.68rem;
+  letter-spacing:.08em; text-transform:uppercase; font-weight:700;
+  padding:.2rem .5rem; border-radius:4px; border:1px solid; white-space:nowrap;
+}
+.c1{color:var(--p1); background:var(--p1-bg); border-color:var(--p1);}
+.c2{color:var(--p2); background:var(--p2-bg); border-color:var(--p2);}
+.cadm{color:var(--adm); background:var(--adm-bg); border-color:var(--adm);}
+.cscr{color:var(--deep); background:var(--surface-2); border-color:var(--deep);}
+
+/* Tables */
+.tw{overflow-x:auto; margin:1rem 0 0; border:1px solid var(--edge);
+  border-radius:6px; background:var(--surface); box-shadow:var(--shadow);}
+table{border-collapse:collapse; width:100%; min-width:40rem; font-size:.93rem;}
+th,td{text-align:left; padding:.6rem .75rem; border-bottom:1px solid var(--rule);
+  vertical-align:top;}
+th{font-family:ui-monospace,Consolas,monospace; font-size:.66rem;
+  letter-spacing:.12em; text-transform:uppercase; color:var(--deep);
+  background:var(--surface-2); font-weight:700; white-space:nowrap;}
+tr:last-child td{border-bottom:0;}
+td.t{font-family:ui-monospace,Consolas,monospace; font-variant-numeric:tabular-nums;
+  white-space:nowrap; color:var(--faint); font-size:.85rem;}
+td.who{font-weight:650; white-space:nowrap;}
+
+/* Segment cards */
+.seg{background:var(--surface); border:1px solid var(--edge); border-radius:7px;
+  box-shadow:var(--shadow); padding:1.15rem 1.3rem 1.3rem; border-left:3px solid var(--accent);
+  scroll-margin-top:1rem;}
+.segs{display:grid; gap:1rem; margin:1.2rem 0 0;}
+.seg-head{display:flex; flex-wrap:wrap; gap:.6rem; align-items:baseline;}
+.seg h3{font-family:ui-serif,Georgia,serif; font-size:1.18rem; font-weight:600;
+  margin:0; letter-spacing:-.01em;}
+.seg .budget{font-family:ui-monospace,Consolas,monospace; font-size:.78rem;
+  color:var(--faint); font-variant-numeric:tabular-nums;}
+.roles{display:flex; flex-wrap:wrap; gap:.4rem; margin:.7rem 0 0;}
+.seg h4{font-family:ui-monospace,Consolas,monospace; font-size:.66rem;
+  letter-spacing:.13em; text-transform:uppercase; color:var(--deep);
+  margin:1.1rem 0 .4rem; font-weight:700;}
+.seg ol,.seg ul{margin:0; padding-left:1.25rem; display:grid; gap:.42rem;}
+.seg li{color:var(--muted); font-size:.95rem; max-width:72ch;}
+.seg li strong{color:var(--ink); font-weight:650;}
+.say{background:var(--surface-2); border:1px solid var(--rule); border-radius:6px;
+  padding:.75rem .9rem; margin:.7rem 0 0; font-size:.95rem; max-width:74ch;}
+.say .lab{display:block; font-family:ui-monospace,Consolas,monospace;
+  font-size:.63rem; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--accent); font-weight:700; margin-bottom:.3rem;}
+.say em{color:var(--ink); font-style:italic;}
+.risk{background:var(--warn-bg); border:1px solid var(--warn); border-radius:6px;
+  padding:.75rem .9rem; margin:.7rem 0 0; font-size:.92rem; color:var(--muted);
+  max-width:74ch;}
+.risk .lab{display:block; font-family:ui-monospace,Consolas,monospace;
+  font-size:.63rem; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--warn); font-weight:700; margin-bottom:.3rem;}
+.risk strong{color:var(--ink);}
+
+/* Findings */
+.find{display:grid; gap:.1rem; background:var(--edge); border:1px solid var(--edge);
+  border-radius:6px; overflow:hidden; margin:1.1rem 0 0;}
+.f{background:var(--surface); padding:.95rem 1.05rem; display:grid; gap:.3rem;}
+@media(min-width:780px){.f{grid-template-columns:6.5rem 1fr; gap:1.1rem; align-items:start;}}
+.f .tag{font-family:ui-monospace,Consolas,monospace; font-size:.63rem;
+  letter-spacing:.1em; text-transform:uppercase; font-weight:700; padding-top:.2rem;}
+.f.bad .tag{color:var(--warn);} .f.good .tag{color:var(--ok);}
+.f p{margin:0; font-size:.95rem; color:var(--muted); max-width:72ch;}
+.f p + p{margin-top:.45rem;}
+.f p strong{color:var(--ink);}
+
+code{font-family:ui-monospace,"Cascadia Code",Consolas,monospace; font-size:.86em;
+  background:var(--surface-2); border:1px solid var(--rule); border-radius:3px;
+  padding:.06em .32em; color:var(--deep);}
+.say code,.risk code,.f code{background:var(--surface);}
+footer{padding:2.5rem 0 0; color:var(--faint); font-size:.85rem; max-width:72ch;}
+footer p{margin:0;}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+</style>
+<div class="wrap">
+
+<header class="mast">
+  <p class="kicker">Group 18 · 30 minutes · 7 presenters · 3 phones</p>
+  <h1>Presentation script &amp; run of show</h1>
+  <p class="scope">Your flow is sound and the ordering is right — it builds from
+  install to student app to staff app, which is the order a judge can follow without
+  being told. <strong>Four things need fixing before it will hold up</strong>, and one
+  of them is a hardware fact that would end the demo at the last segment. Those come
+  first, then the slide script with all seven introductions, then the demo.</p>
+  <div class="legend">
+    <span class="chip c1">Phone 1 — mirrored on screen</span>
+    <span class="chip c2">Phone 2 — with the judges</span>
+    <span class="chip cadm">Admin phone</span>
+    <span class="chip cscr">Projector</span>
+  </div>
+</header>
+
+<h2 class="band">Fix these four first</h2>
+<p class="lede">Ordered by how much damage each does if it is not addressed.</p>
+<div class="find">
+  <div class="f bad">
+    <span class="tag">Critical</span>
+    <div>
+      <p><strong>Not every phone can send. One of yours definitely cannot.</strong>
+      Your Huawei ANE-LX1 (P20 Lite, Android 9) has no BLE peripheral role — its own
+      log says <code>⚠️ This device cannot advertise over BLE — receive-only Hops</code>.
+      It can hear everything and transmit nothing.</p>
+      <p>That breaks more than the flare. A phone that cannot advertise cannot send a
+      friend request, <em>accept</em> one, post a Vibe Check or Study Bunny tag, or
+      wake a contact for a chat. So <strong>Sade's live "add and message the user"
+      fails if either user phone is the Huawei</strong>, and Elijah's flare fails if
+      the sending phone is.</p>
+      <p><strong>Do this:</strong> open Hops on all three phones and watch the first
+      few seconds for that warning. Any phone that shows it is a receiver only — give
+      it the Phone 2 position and <strong>pre-add the contacts the night before</strong>
+      so no live friend handshake is needed on stage. If two of the three can send,
+      you are fine.</p>
+    </div>
+  </div>
+  <div class="f bad">
+    <span class="tag">Critical</span>
+    <div>
+      <p><strong>Nothing in the demo proves the offline claim.</strong> Three of your
+      five slides say "no internet, no data, no signal" — and then every single thing
+      you show needs internet: the website, sign-up, the dashboard, moderation, the
+      report. A judge can reasonably walk out unconvinced of the one claim the project
+      rests on.</p>
+      <p><strong>Do this:</strong> before Elijah's segment, put both user phones into
+      <strong>airplane mode and turn Bluetooth back on</strong>, hold them up, and say
+      so. Then send the flare. It is the most persuasive twenty seconds available to
+      you and it costs nothing.</p>
+      <p><strong>Ordering matters though:</strong> the report must reach the server
+      before you go offline, or Thrishen has nothing to resolve. So stay online through
+      Jocelyn, Victor and Thrishen; go offline only for Elijah.</p>
+    </div>
+  </div>
+  <div class="f bad">
+    <span class="tag">Gap</span>
+    <div>
+      <p><strong>The suspension has no payoff.</strong> Jocelyn reports a message from
+      Phone 2, Thrishen suspends that account — and Phone 2 has already been taken out
+      of the picture, so nobody ever sees the suspension land. The most convincing part
+      of a moderation system is the user being removed, and as planned it happens
+      off-stage.</p>
+      <p><strong>Do this:</strong> keep Phone 2 in the room for Thrishen. After he
+      suspends, the person holding it force-closes Hops and reopens it — the app lands
+      on the sign-in screen stating it was suspended and until when. That is the whole
+      chain closed in front of the judges, and it works offline because the verdict is
+      stored on the device.</p>
+    </div>
+  </div>
+  <div class="f bad">
+    <span class="tag">Admin</span>
+    <div>
+      <p><strong>The deck still names the wrong presenters, on screen.</strong> Slide 3's
+      eyebrow reads <code>HLONIPHA · WHY WE BUILT IT</code> and slide 5's reads
+      <code>NABIHAH · LIVE DEMONSTRATION</code>, and the speaker notes assign Victor to
+      three of the five slides. Under your new formation slide 3 is Thrishen and
+      Jocelyn, and slide 5 is Hlonipha. Judges read those labels.</p>
+      <p>Tell me and I will update the eyebrows and the notes to match; it is a small
+      edit to the <code>.pptx</code>, which is the only copy of that deck.</p>
+    </div>
+  </div>
+  <div class="f good">
+    <span class="tag">Good news</span>
+    <div>
+      <p><strong>Your ending works better than you may realise.</strong> The admin app
+      does receive student flares — <code>admin_ble_hub.dart</code> handles
+      <code>EMG:</code> and raises the alarm. So Phone 1 raises the flare and it rings
+      on the admin phone, which is already the one mirrored on screen. Everyone sees it
+      at full size with sound. You do not need Phone 2 back for that.</p>
+      <p>The admin app cannot <em>raise</em> a personal flare, only send Official
+      Alerts — so the flare must come from the student phone, in that direction.</p>
+    </div>
+  </div>
+</div>
+
+<h2 class="band">Also worth knowing</h2>
+<div class="find">
+  <div class="f">
+    <span class="tag">Consider</span>
+    <div>
+      <p><strong>Victor is the Mesh Engineer and demos a dashboard.</strong> The person
+      who built the Bluetooth mesh is standing at a statistics screen while the mesh
+      itself is demonstrated by someone else. A judge who has read your roles may ask
+      why. Either swap him onto the flare segment with Elijah, or have him take the
+      first mesh question in Q&amp;A — just decide now rather than on the day.</p>
+    </div>
+  </div>
+  <div class="f">
+    <span class="tag">Timing</span>
+    <div>
+      <p><strong>Your slide budget is lopsided.</strong> The deck's existing notes give
+      slides 3 and 4 a combined 3:20 of the 5:00, and slides 1 and 5 only 0:30 between
+      them. Under your formation that leaves Hlonipha 30 seconds across two slides and
+      Victor and Sade about 22 seconds each. The rebalanced table below fixes that.</p>
+    </div>
+  </div>
+  <div class="f">
+    <span class="tag">Logistics</span>
+    <div>
+      <p><strong>The phone swap is 30 seconds of dead air unless you prepare it.</strong>
+      Phone 1 is mirrored over USB; replacing it with the admin phone means
+      re-establishing the mirror mid-presentation, in front of people.</p>
+      <p><strong>Do this:</strong> have the admin phone plugged in and mirrored from the
+      start in a second window, minimised. The swap becomes "bring the other window
+      forward" instead of a cable and a command.</p>
+    </div>
+  </div>
+  <div class="f">
+    <span class="tag">Pre-flight</span>
+    <div>
+      <p><strong>Sign into the admin app the morning of, and confirm the dashboard
+      loads.</strong> An expired admin session is exactly what produced "Couldn't load
+      stats — check your connection" this week; signing out and back in fixed it. Do
+      not discover that on stage.</p>
+    </div>
+  </div>
+</div>
+
+<h2 class="band">The 30 minutes</h2>
+<div class="tw"><table>
+<thead><tr><th>Block</th><th>Budget</th><th>Running</th></tr></thead>
+<tbody>
+<tr><td>Slides, all seven presenters</td><td class="t">5:00</td><td class="t">5:00</td></tr>
+<tr><td>Live demo, seven segments</td><td class="t">17:00</td><td class="t">22:00</td></tr>
+<tr><td>Questions</td><td class="t">8:00</td><td class="t">30:00</td></tr>
+</tbody></table></div>
+
+<h2 class="band">Slides — 5:00, rebalanced</h2>
+<p class="lede">The deck is <code>Project_Hops_-_Group_18_Engineering_Deck_v2.pptx</code>.
+One person speaks at a time even on a shared slide; agree the handover word now.</p>
+<div class="tw"><table>
+<thead><tr><th>Slide</th><th>On screen</th><th>Who</th><th>Budget</th><th>Says, in one line</th></tr></thead>
+<tbody>
+<tr><td class="t">1</td><td>Cover — <em>Hops</em></td><td class="who">Hlonipha</td><td class="t">0:08</td>
+  <td>"We are Group 18, and this is Hops." The one-line claim, then straight into names.</td></tr>
+<tr><td class="t">1</td><td>(same slide)</td><td class="who">All seven, in turn</td><td class="t">1:24</td>
+  <td>Name, role, one clause tying it to what the judges will see. 12 seconds each — see below.</td></tr>
+<tr><td class="t">2</td><td>Safety That Works With No Signal</td><td class="who">Victor</td><td class="t">0:20</td>
+  <td>What it is: phones talk straight to each other over Bluetooth, no server in the middle.</td></tr>
+<tr><td class="t">2</td><td>(same slide)</td><td class="who">Sade</td><td class="t">0:20</td>
+  <td>Who it is for and what it feels like — a safety feature is never more than one tap away.</td></tr>
+<tr><td class="t">3</td><td>Why We Built It</td><td class="who">Thrishen</td><td class="t">0:22</td>
+  <td>The problem: apps fail the moment data runs out or a dead zone blocks signal.</td></tr>
+<tr><td class="t">3</td><td>(same slide)</td><td class="who">Jocelyn</td><td class="t">0:23</td>
+  <td>Why campus specifically — load-shedding, dead zones, walking alone at night.</td></tr>
+<tr><td class="t">4</td><td>Built to Work Offline First</td><td class="who">Elijah</td><td class="t">0:22</td>
+  <td>The stack: Flutter and Dart, one codebase, two apps. Kotlin where Android needs it.</td></tr>
+<tr><td class="t">4</td><td>(same slide)</td><td class="who">Nabihah</td><td class="t">0:23</td>
+  <td>The takeaway: everything that matters runs on the device; the server only does accounts.</td></tr>
+<tr><td class="t">5</td><td>How We Will Demo It</td><td class="who">Hlonipha</td><td class="t">0:33</td>
+  <td>Set the room up: three phones, which is which, and that we start at the website.</td></tr>
+<tr><td class="t">6</td><td>Questions?</td><td class="who">—</td><td class="t">0:15</td>
+  <td>Leave it up for the whole of Q&amp;A. Shown at the very end, after the demo.</td></tr>
+<tr><td class="t">7</td><td>Outro video</td><td class="who">—</td><td class="t">0:10</td>
+  <td>One click, full screen, let it finish. Last thing they see.</td></tr>
+</tbody></table></div>
+<div class="risk" style="max-width:none">
+  <span class="lab">The squeeze, and it is real</span>
+  Seven introductions cost <strong>1:32 of a five-minute deck</strong> — about a third of
+  it. That time has to come from somewhere, and it has come out of slides 3 and 4, which
+  are your two content-heavy ones: the deck's own notes had them at 1:35 and 1:45 with
+  four and three click-reveals. At 0:45 each they will feel rushed unless you
+  <strong>cut reveals down to two per slide</strong> and say less per reveal.
+  <br><br>
+  <strong>Worth one question to the lecturer:</strong> do introductions count inside the
+  five minutes? Some don't count them. If they sit outside, this problem disappears and
+  slides 3 and 4 go back to roughly a minute each. Ask before you rehearse to the tighter
+  version — it is the difference between a comfortable deck and a breathless one.
+  <br><br>
+  Slides 6 and 7 are held to the end of the <em>whole</em> presentation, so the on-stage
+  slide block is 4:35 and the final 0:25 lands twenty minutes later. Rehearse to 4:35.
+</div>
+
+<h2 class="band">Slide 1 — the seven introductions</h2>
+<p class="lede">Introduce in <strong>demo order</strong>, not the order printed on the
+slide. That way a judge hears "I built the features" and then watches that person demo
+the features twenty minutes later — the names stick because they are attached to
+something. Each line is roughly 30 words, which is about 12 seconds spoken at a pace
+that does not sound hurried. Say your role title, then one clause of what it meant.</p>
+<div class="tw"><table>
+<thead><tr><th>#</th><th>Who</th><th>Role title</th><th>Says</th></tr></thead>
+<tbody>
+<tr><td class="t">0</td><td class="who">Hlonipha</td><td>— lead-in</td>
+  <td>"Good morning. We are Group 18, and this is Hops — a campus safety network that
+  works with no internet, no data and no signal."</td></tr>
+<tr><td class="t">1</td><td class="who">Hlonipha</td><td>Security &amp; Cloud Database Architect</td>
+  <td>"I'm Hlonipha, and I built the security and the cloud database — the sign-in,
+  the password hashing, and the lockdown that means not even we can read your messages.
+  I'll be starting the demo."</td></tr>
+<tr><td class="t">2</td><td class="who">Sade</td><td>UI/UX Architect &amp; Navigation</td>
+  <td>"I'm Sade. I designed how the app looks and how you move through it — five tabs,
+  the radar, and making sure a safety feature is never more than one tap away from
+  wherever you are."</td></tr>
+<tr><td class="t">3</td><td class="who">Jocelyn</td><td>Features Engineer</td>
+  <td>"I'm Jocelyn. I built the features themselves — Watch Me, Vibe Check, Study
+  Bunny, Lost and Found — and the reporting system you'll watch us use later on."</td></tr>
+<tr><td class="t">4</td><td class="who">Nabihah</td><td>User Retention &amp; Engagement Architect</td>
+  <td>"I'm Nabihah. I work on why people keep the app installed — the games, the
+  rewards, the shop. A safety app only helps you if it's still on your phone on the
+  night you need it."</td></tr>
+<tr><td class="t">5</td><td class="who">Victor</td><td>Mesh Engineer</td>
+  <td>"I'm Victor. I built the Bluetooth mesh — the part that makes Hops work with no
+  internet at all. Every message you see today travels on that layer."</td></tr>
+<tr><td class="t">6</td><td class="who">Thrishen</td><td>Integration &amp; Logic Engineer</td>
+  <td>"I'm Thrishen. I connect the pieces — the direct connections between two phones,
+  the Android permissions, and the moderation logic that actually enforces a ban."</td></tr>
+<tr><td class="t">7</td><td class="who">Elijah</td><td>Data Persistence Engineer</td>
+  <td>"I'm Elijah. I handle the data on your own device — the local database and the
+  export and backup — because almost nothing you write in Hops is ever stored on our
+  servers."</td></tr>
+</tbody></table></div>
+<div class="risk" style="max-width:none">
+  <span class="lab">Staging — do not skip this</span>
+  <strong>Stand in that order before you start, and do not walk during introductions.</strong>
+  Seven people repositioning is where the minute goes. Line up stage-left to stage-right
+  in speaking order, each person takes a half-step forward to speak, and nobody moves
+  until Hlonipha starts slide 5.
+  <br><br>
+  <strong>Nabihah's line is the strongest of the seven</strong> — "a safety app only helps
+  you if it's still on your phone on the night you need it" is a better justification for
+  games-in-a-safety-app than any slide, and it pre-empts the obvious judge question before
+  it is asked. Let her land it; do not rush into Victor.
+</div>
+<div class="risk" style="max-width:none">
+  <span class="lab">The slide itself</span>
+  The cover already carries all seven names under PRESENTED BY, which is good — but in a
+  different order from the one above (<code>Victor · Hlonipha · Sade · Thrishen · Elijah ·
+  Nabihah · Jocelyn</code>) and <strong>with no roles</strong>. Two edits worth making:
+  reorder that row to match the speaking order so the audience can follow left to right,
+  and add each role beneath the name. Judges are assessing individual contribution, and a
+  readable role list helps them attribute work they cannot otherwise see. Say the word and
+  I will edit the <code>.pptx</code> — it is the only copy of that deck.
+</div>
+
+<h2 class="band">Who stands where</h2>
+<p class="lede">Your rotation, written out. The rule: the presenter talks and does not
+touch a phone, which is good — but it means the <strong>driver must know the taps cold</strong>.
+This is the single thing most worth rehearsing.</p>
+<div class="tw"><table>
+<thead><tr><th>Presenting</th><th>At the screen</th><th>Driving Phone 1</th><th>With judges, Phone 2</th></tr></thead>
+<tbody>
+<tr><td class="who">Slides 1–5</td><td>All seven, lined up in speaking order</td><td>One person on the clicker, not the presenter</td><td>Phones idle, face down</td></tr>
+<tr><td class="who">1 · Hlonipha</td><td>Hlonipha</td><td>Sade</td><td>— (Phone 2 idle)</td></tr>
+<tr><td class="who">2 · Sade</td><td>Sade</td><td>Jocelyn</td><td>Hlonipha</td></tr>
+<tr><td class="who">3 · Jocelyn</td><td>Jocelyn</td><td>Nabihah</td><td>Sade</td></tr>
+<tr><td class="who">4 · Nabihah</td><td>Nabihah</td><td>Victor</td><td>Jocelyn</td></tr>
+<tr><td class="who">5 · Victor</td><td>Victor</td><td>Thrishen <span class="chip cadm">admin phone now</span></td><td>Nabihah — keep it, see Thrishen</td></tr>
+<tr><td class="who">6 · Thrishen</td><td>Thrishen</td><td>Elijah <span class="chip cadm">admin</span></td><td>Victor</td></tr>
+<tr><td class="who">7 · Elijah</td><td>Elijah</td><td>Victor <span class="chip cadm">admin</span></td><td>Thrishen <span class="chip c1">holds Phone 1 now</span></td></tr>
+</tbody></table></div>
+
+<h2 class="band">Demo run of show — 17:00</h2>
+<p class="lede">Each segment: who narrates, who drives, exactly what each phone does, and
+the words that carry the point. The <em>Say</em> boxes are a spine, not a line to
+memorise — say it in your own words, but do not drop the sentence in italics.</p>
+
+<div class="segs">
+
+<section class="seg" id="s1">
+  <div class="seg-head"><h3>1 · Install and identity</h3><span class="budget">2:00</span></div>
+  <div class="roles"><span class="chip cscr">Hlonipha narrates</span><span class="chip c1">Sade drives Phone 1</span></div>
+  <h4>Phone and screen actions</h4>
+  <ol>
+    <li><strong>Projector:</strong> browser already open on <code>hopsapp.me</code>. Do not
+    load it live — have the tab ready.</li>
+    <li><strong>Phone 1:</strong> show the Download page, then the installed app's sign-in
+    screen. <em>Do not install live</em> — it is a 87 MB sideload and a progress bar is
+    not a demo. Say it is already installed from this page.</li>
+    <li><strong>Phone 1:</strong> sign in to the prepared student account. Do not create
+    one — a verification email on stage is a hostage situation.</li>
+  </ol>
+  <div class="say"><span class="lab">Say</span>
+  Everything starts at our own site, <code>hopsapp.me</code> — that is where the app comes
+  from, and the privacy policy is linked from every page on it.
+  <em>Your password is never sent to us. It is hashed on the phone, and only the hash
+  leaves the device — so nobody at Hops, including us, can read it.</em>
+  The server holds four things and nothing else: a username, an encrypted email, that
+  hash, and a public key used to prove an alert is genuine. No messages, no contacts, no
+  location.</div>
+  <div class="risk"><span class="lab">If asked "can you prove it?"</span>
+  Yes, and you should offer it in Q&amp;A rather than now: the SQL that lists the password
+  columns returns exactly two rows, <code>password_hash</code> and
+  <code>password_salt</code>. It is in Hlonipha's role guide, ready to paste.</div>
+</section>
+
+<section class="seg" id="s2">
+  <div class="seg-head"><h3>2 · The app, and two phones talking</h3><span class="budget">3:00</span></div>
+  <div class="roles"><span class="chip cscr">Sade narrates</span><span class="chip c1">Jocelyn drives Phone 1</span><span class="chip c2">Hlonipha holds Phone 2</span></div>
+  <h4>Phone and screen actions</h4>
+  <ol>
+    <li><strong>Phone 1:</strong> walkthrough screens, then land on Home/Radar.</li>
+    <li><strong>Phone 1 + Phone 2:</strong> show Phone 2 already in Contacts.
+    <strong>Pre-add these the night before.</strong> If both phones can advertise and you
+    rehearsed it, add live instead — but have the pre-added contact as the fallback.</li>
+    <li><strong>Phone 1:</strong> open the chat with Phone 2 and send a short message.</li>
+    <li><strong>Phone 2:</strong> Hlonipha holds it up to the judges showing the message
+    arriving. <em>This is the proof moment — let it breathe for three seconds.</em></li>
+    <li><strong>Phone 1:</strong> walk the five tabs quickly — Home, Contacts, Community
+    Alerts, Features, My Features. Name each, do not open anything.</li>
+  </ol>
+  <div class="say"><span class="lab">Say</span>
+  Five tabs, and the nav bar never changes position — you learn it once.
+  <em>That message did not go to a server and come back. It went straight from this phone
+  to that one over Bluetooth.</em>
+  One honest detail: the very first time two phones ever connect, both need Wi-Fi switched
+  on — not joined to a network, just on, because Android will not let apps find each other
+  over Bluetooth without it. After that first connection they remember each other and skip
+  it forever.</div>
+  <div class="risk"><span class="lab">If the chat will not connect</span>
+  Both phones need Wi-Fi <strong>on</strong> for a first-ever connection, and a
+  "make me visible for 300 seconds" prompt must be accepted. Accept it before you start,
+  not in front of the judges. If it still fails, move on and come back to it — the flare
+  at the end also proves phone-to-phone, so you have a second shot at the same point.</div>
+</section>
+
+<section class="seg" id="s3">
+  <div class="seg-head"><h3>3 · Features, and reporting a message</h3><span class="budget">3:00</span></div>
+  <div class="roles"><span class="chip cscr">Jocelyn narrates</span><span class="chip c1">Nabihah drives Phone 1</span><span class="chip c2">Sade holds Phone 2</span></div>
+  <h4>Phone and screen actions</h4>
+  <ol>
+    <li><strong>Phone 1:</strong> Features tab — show the catalogue, add one or two to My
+    Features so the judges see the mechanism.</li>
+    <li><strong>Phone 1:</strong> My Features — open <strong>Watch Me</strong>, then
+    <strong>Vibe Check</strong>, then <strong>Study Bunny</strong>, then
+    <strong>Lost &amp; Found</strong>. One sentence each on what it is for. Skip the games.</li>
+    <li><strong>Phone 2:</strong> Sade sends a message to Phone 1 that will be reported.
+    <strong>Agree the wording in advance</strong> and keep it mild — something rude enough
+    to justify a report, tame enough to put on a projector.</li>
+    <li><strong>Phone 1:</strong> long-press that message → Report → pick a reason →
+    submit. <em>Hold on the confirmation.</em></li>
+  </ol>
+  <div class="say"><span class="lab">Say</span>
+  Features are opt-in — you add what you want and your Home stays yours.
+  On Study Bunny: <em>a tag means "I am studying this right now" — it is not a meeting you
+  schedule. It runs for an hour and switches itself off.</em>
+  On reporting: that report is one of the very few things that does go to our server, because
+  a human being has to see it. <em>Remember that report — it comes back in two segments'
+  time.</em></div>
+  <div class="risk"><span class="lab">Do not go offline yet</span>
+  The report needs internet to reach the server. Stay online through this segment, Victor's
+  and Thrishen's. Airplane mode comes later, for Elijah only.</div>
+</section>
+
+<section class="seg" id="s4">
+  <div class="seg-head"><h3>4 · Games, shop, settings</h3><span class="budget">2:30</span></div>
+  <div class="roles"><span class="chip cscr">Nabihah narrates</span><span class="chip c1">Victor drives Phone 1</span><span class="chip c2">Jocelyn holds Phone 2</span></div>
+  <h4>Phone and screen actions</h4>
+  <ol>
+    <li><strong>Phone 1:</strong> Hops Hopper — a few seconds of play, no more.</li>
+    <li><strong>Phone 1:</strong> Hops Wordle — show the daily puzzle and the streak.</li>
+    <li><strong>Phone 1:</strong> Hops Shop — show the carrot balance and two categories.</li>
+    <li><strong>Phone 1:</strong> Settings. Spend your time on <strong>Accessibility</strong>
+    (read-aloud toggles, all off by default) and <strong>Account Management</strong>
+    (Export My Data, Delete Account). Name the rest in one breath.</li>
+  </ol>
+  <div class="say"><span class="lab">Say</span>
+  Carrots come from the games and are spent in the shop — <em>and everything in that shop
+  is cosmetic. You cannot buy a longer message, a stronger alarm or a bigger range.</em>
+  The daily Wordle pays; Unlimited deliberately pays nothing, or you could mint carrots
+  forever.
+  On Account Management: <em>Export My Data and Delete Account are the access and erasure
+  rights POPIA gives you, implemented as two buttons that work with no internet.</em>
+  And the app offers you an export before it deletes anything, because there is no copy on
+  our server to restore from.</div>
+  <div class="risk"><span class="lab">Transition</span>
+  <strong>This is where the phones change.</strong> Victor is already driving; he brings the
+  admin-phone mirror window forward while Nabihah is still finishing. Phone 2 stays in the
+  room — Nabihah keeps it, because Thrishen needs it.</div>
+</section>
+
+<section class="seg" id="s5">
+  <div class="seg-head"><h3>5 · The staff app and what it can see</h3><span class="budget">2:00</span></div>
+  <div class="roles"><span class="chip cscr">Victor narrates</span><span class="chip cadm">Thrishen drives admin phone</span><span class="chip c2">Nabihah holds Phone 2</span></div>
+  <h4>Phone and screen actions</h4>
+  <ol>
+    <li><strong>Projector:</strong> switch to the admin-phone mirror.</li>
+    <li><strong>Admin phone:</strong> sign in. Note out loud that it is the same APK — a
+    second entry point, not a second app.</li>
+    <li><strong>Admin phone:</strong> Dashboard. Walk the headline numbers, then the chart.
+    Change the window to 7 days so the judges see the dates change on the axis.</li>
+  </ol>
+  <div class="say"><span class="lab">Say</span>
+  Same install, second entry point — one codebase, two apps.
+  <em>Admin accounts are created out of band. There is no "become an admin" button anywhere
+  in the student app.</em>
+  And the honest limit, which is on the screen itself: <em>this dashboard cannot report on
+  messages, chats or feature usage, because none of that is on the server to report on. That
+  is not a missing feature — it is the design.</em> The charts are hand-drawn with a custom
+  painter, so they follow whatever theme the user picked.</div>
+  <div class="risk"><span class="lab">If it says "check your connection"</span>
+  That is almost always an expired admin session, not the network. Sign out and back in —
+  it fixed it this week. Which is why you sign in during pre-flight.</div>
+</section>
+
+<section class="seg" id="s6">
+  <div class="seg-head"><h3>6 · Moderation, end to end</h3><span class="budget">2:30</span></div>
+  <div class="roles"><span class="chip cscr">Thrishen narrates</span><span class="chip cadm">Elijah drives admin phone</span><span class="chip c2">Victor holds Phone 2</span></div>
+  <h4>Phone and screen actions</h4>
+  <ol>
+    <li><strong>Admin phone:</strong> Reports tab. <em>Jocelyn's report from segment 3 is
+    sitting there.</em> Open it — show the message, the sender, the reason.</li>
+    <li><strong>Admin phone:</strong> Take Action → <strong>Suspend</strong>. Set a duration
+    and a reason, confirm.</li>
+    <li><strong>Admin phone:</strong> resolve the report, then show the Action Log with the
+    entry you just created, dated.</li>
+    <li><strong>Phone 2:</strong> Victor force-closes Hops and reopens it. It lands on the
+    sign-in screen saying the account is suspended and until when. <em>Hold it up. This is
+    the payoff.</em></li>
+  </ol>
+  <div class="say"><span class="lab">Say</span>
+  A report is filed by a student, reviewed by a human, and every action is logged with who
+  did it and why.
+  <em>A suspension expires by itself. A ban does not — only an admin can lift one.</em>
+  And the part we argued about: <em>suspending someone does not delete anything on their
+  phone. Their messages and contacts are untouched. Moderation takes away access to the
+  network, not the person's own data — because the decision can be reversed, and losing
+  your data should not be a side effect of something reversible.</em>
+  There is also a flag for wrongful reporting, so the reporting tool cannot itself become a
+  way to harass someone.</div>
+  <div class="risk"><span class="lab">After this segment</span>
+  <strong>Now go offline.</strong> Phone 2 is done — hand Phone 1 to Thrishen for the judges'
+  side. Put <strong>Phone 1 into airplane mode and switch Bluetooth back on.</strong> Do it
+  while Elijah is walking to the screen.</div>
+</section>
+
+<section class="seg" id="s7">
+  <div class="seg-head"><h3>7 · Alerts, offline, and the close</h3><span class="budget">2:00</span></div>
+  <div class="roles"><span class="chip cscr">Elijah narrates</span><span class="chip cadm">Victor drives admin phone</span><span class="chip c1">Thrishen holds Phone 1, airplane mode</span></div>
+  <h4>Phone and screen actions</h4>
+  <ol>
+    <li><strong>Thrishen:</strong> hold Phone 1 up, screen toward the judges, airplane mode
+    visible in the status bar. <em>Say the words before anything is sent.</em></li>
+    <li><strong>Admin phone:</strong> compose and send a <strong>Community Alert</strong>.</li>
+    <li><strong>Phone 1:</strong> the alert arrives on the Community Alerts tab, with no
+    internet. Thrishen shows it.</li>
+    <li><strong>Phone 1:</strong> Thrishen <strong>holds</strong> the red SOS button on Home
+    → confirms → types a short reason → sends.</li>
+    <li><strong>Admin phone:</strong> the flare alarm goes off on the mirrored screen, at
+    full size, with sound. <em>Let it ring. Do not talk over it.</em></li>
+    <li><strong>Admin phone:</strong> silence it. Then switch to the deck for slides 6 and 7.</li>
+  </ol>
+  <div class="say"><span class="lab">Say</span>
+  <em>This phone is in airplane mode. No Wi-Fi, no mobile data, no signal at all — only
+  Bluetooth.</em>
+  Community Alerts are staff-to-everyone and read-only for students, so an "official"
+  notice is actually official.
+  Then, before the flare: <em>holding this button is deliberate. A flare asks you to confirm
+  and type a reason, because one accidental tap must never raise an alarm on every phone in
+  the building.</em>
+  After it rings: <em>that alarm crossed the room with no network of any kind. And every
+  phone that hears a flare passes it on once, so it travels further than one phone's range —
+  that is the mesh.</em>
+  Then hand to Q&amp;A.</div>
+  <div class="risk"><span class="lab">Two honest answers to have ready</span>
+  <strong>"Is the alert signed?"</strong> Yes in design — flares and official alerts are
+  RSA-2048 signed with a key that never leaves the device. But the signature does not fit in
+  the same Bluetooth packet as the message, so a flare currently goes out unsigned and shows
+  as unverified. We chose a flare that arrives over one that is verifiable and never
+  transmits. <strong>Do not claim it is signed.</strong>
+  <br><br>
+  <strong>"Does it work with the app closed?"</strong> Say "that is the last thing we built
+  and it is on a branch, not in this build." Do not demo it.</div>
+</section>
+
+</div>
+
+<h2 class="band">Pre-flight, the morning of</h2>
+<div class="tw"><table>
+<thead><tr><th>#</th><th>Check</th><th>Why it bites</th></tr></thead>
+<tbody>
+<tr><td class="t">1</td><td>Open Hops on all three phones; watch for <code>cannot advertise over BLE</code></td><td>A receive-only phone cannot send a flare, a friend request or an accept</td></tr>
+<tr><td class="t">2</td><td>Sign into the <strong>admin</strong> app; confirm the Dashboard loads</td><td>An expired session reads as "check your connection"</td></tr>
+<tr><td class="t">3</td><td>Pre-add Phone 1 ↔ Phone 2 as contacts, and open one chat so it connects</td><td>Removes the first-ever-connection Wi-Fi requirement from the live demo</td></tr>
+<tr><td class="t">4</td><td>Accept the "visible for 300 seconds" prompt on both phones</td><td>It blocks the first connection and cannot be auto-accepted</td></tr>
+<tr><td class="t">5</td><td>Both mirrors running — Phone 1 and admin phone — in two windows</td><td>Turns the mid-demo swap into one click</td></tr>
+<tr><td class="t">6</td><td>All three phones above 80% and plugged in if possible</td><td>Continuous BLE scanning is not gentle on a battery</td></tr>
+<tr><td class="t">7</td><td>Phones on <strong>Battery → Unrestricted</strong>, not "sleeping apps"</td><td>Samsung suspends the service and the app stops hearing anything</td></tr>
+<tr><td class="t">8</td><td>Notification volume up; silent mode off</td><td>The flare alarm is the loudest moment of the demo and the point of it</td></tr>
+<tr><td class="t">9</td><td>Agree the reported message wording, and the suspension reason</td><td>Improvising text on a projector goes wrong</td></tr>
+<tr><td class="t">10</td><td><code>hopsapp.me</code> tab already open; deck already open; both on slide 1</td><td>Loading anything live costs you thirty seconds you do not have</td></tr>
+</tbody></table></div>
+
+<h2 class="band">If something fails</h2>
+<p class="lede">Say the true thing and move. A group that explains a failure calmly reads
+as competent; one that fiddles in silence does not.</p>
+<div class="find">
+  <div class="f">
+    <span class="tag">Chat</span>
+    <div><p>"First connections need Wi-Fi switched on for Android's discovery — after one
+    connection they never need it again. Let me come back to it." Then rely on the flare
+    for the phone-to-phone proof.</p></div>
+  </div>
+  <div class="f">
+    <span class="tag">Flare</span>
+    <div><p>"Some phones can receive Bluetooth broadcasts but not send them — this handset
+    is one, and the app tells you at startup rather than letting you believe help is on
+    the way." That is a <em>strength</em>: it fails honestly. Then send from the other phone.</p></div>
+  </div>
+  <div class="f">
+    <span class="tag">Admin</span>
+    <div><p>"The admin session expired — one moment." Sign out, sign in. Keep talking
+    through it: the moderation design is worth describing while it reconnects.</p></div>
+  </div>
+  <div class="f">
+    <span class="tag">Anything</span>
+    <div><p>Never say "it worked last night". Say what the mechanism is and what you would
+    check. You know this system well enough to narrate it without the screen.</p></div>
+  </div>
+</div>
+
+<footer>
+  <p>Built against the code and the deck as they stand on 5 November 2026. The flare in
+  segment 7 goes out <strong>unsigned</strong> — the signature does not fit the packet
+  alongside the message — and the app-closed listener is on an unmerged branch and should
+  not be demonstrated. Everything else here was checked rather than assumed.</p>
+</footer>
+</div>
+
+</body></html>

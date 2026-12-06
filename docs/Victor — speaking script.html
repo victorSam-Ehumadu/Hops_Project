@@ -1,0 +1,350 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}</style></head><body>
+<title>Victor — speaking script</title>
+<style>
+:root{
+  --ground:#eafbfa; --surface:#ffffff; --surface-2:#f3fbfa;
+  --ink:#002020; --muted:#42696d; --faint:#6e9094;
+  --accent:#0e7a57; --deep:#10606f; --edge:#bbe2e1; --rule:#cfe9e8;
+  --warn:#96302a; --warn-bg:#fbeceb;
+  --shadow:0 1px 2px rgba(0,40,44,.05), 0 10px 26px rgba(0,40,44,.07);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#04181c; --surface:#0b2b31; --surface-2:#0f353c;
+    --ink:#e3fbfa; --muted:#a8ccce; --faint:#7da6a9;
+    --accent:#4fd79b; --deep:#5fd9e4; --edge:#17474f; --rule:#143c43;
+    --warn:#f08c80; --warn-bg:#2b1715;
+    --shadow:0 2px 4px rgba(0,0,0,.35), 0 14px 32px rgba(0,0,0,.45);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#04181c; --surface:#0b2b31; --surface-2:#0f353c;
+  --ink:#e3fbfa; --muted:#a8ccce; --faint:#7da6a9;
+  --accent:#4fd79b; --deep:#5fd9e4; --edge:#17474f; --rule:#143c43;
+  --warn:#f08c80; --warn-bg:#2b1715;
+  --shadow:0 2px 4px rgba(0,0,0,.35), 0 14px 32px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;}
+body{margin:0; background:var(--ground); color:var(--ink);
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:17px; line-height:1.62; -webkit-text-size-adjust:100%;}
+.wrap{max-width:52rem; margin:0 auto; padding:0 1.4rem 5rem;}
+
+header.mast{padding:2.8rem 0 1.4rem; border-bottom:2px solid var(--ink);}
+.kicker{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;
+  font-size:.72rem; letter-spacing:.17em; text-transform:uppercase;
+  color:var(--accent); margin:0 0 .8rem;}
+h1{font-family:ui-serif,Georgia,"Times New Roman",serif; font-weight:600;
+  font-size:clamp(2rem,5vw,2.9rem); line-height:1.08; letter-spacing:-.015em;
+  margin:0; text-wrap:balance;}
+h1 .who{display:block; color:var(--muted); font-size:.42em; font-style:italic;
+  letter-spacing:0; margin-top:.45rem;}
+.scope{color:var(--muted); max-width:56ch; margin:.9rem 0 0;}
+
+h2.band{font-family:ui-monospace,Consolas,monospace; font-size:.74rem;
+  letter-spacing:.16em; text-transform:uppercase; color:var(--deep);
+  font-weight:700; margin:2.8rem 0 .3rem;}
+p.lede{color:var(--muted); margin:0 0 1rem; max-width:62ch; font-size:.97rem;}
+
+.tw{overflow-x:auto; margin:1rem 0 0; border:1px solid var(--edge);
+  border-radius:6px; background:var(--surface); box-shadow:var(--shadow);}
+table{border-collapse:collapse; width:100%; min-width:28rem; font-size:.93rem;}
+th,td{text-align:left; padding:.6rem .75rem; border-bottom:1px solid var(--rule); vertical-align:top;}
+th{font-family:ui-monospace,Consolas,monospace; font-size:.66rem; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--deep); background:var(--surface-2);
+  font-weight:700; white-space:nowrap;}
+tr:last-child td{border-bottom:0;}
+td.t{font-family:ui-monospace,Consolas,monospace; font-variant-numeric:tabular-nums;
+  white-space:nowrap; color:var(--faint); font-size:.85rem;}
+
+/* Spoken lines — the thing he reads */
+.line{background:var(--surface); border:1px solid var(--edge); border-left:3px solid var(--accent);
+  border-radius:6px; padding:.9rem 1.1rem; margin:.9rem 0 0; box-shadow:var(--shadow);
+  font-size:1.06rem; line-height:1.66;}
+.line .cue{display:block; font-family:ui-monospace,Consolas,monospace;
+  font-size:.64rem; letter-spacing:.13em; text-transform:uppercase;
+  color:var(--accent); font-weight:700; margin-bottom:.45rem;}
+.line em{font-style:italic; color:var(--ink);}
+.line .pause{color:var(--faint); font-style:normal; font-size:.82rem;
+  font-family:ui-monospace,Consolas,monospace;}
+
+.do{background:var(--surface-2); border:1px solid var(--rule); border-radius:6px;
+  padding:.75rem .9rem; margin:.75rem 0 0; font-size:.93rem; color:var(--muted);}
+.do .cue{display:block; font-family:ui-monospace,Consolas,monospace;
+  font-size:.63rem; letter-spacing:.13em; text-transform:uppercase;
+  color:var(--deep); font-weight:700; margin-bottom:.3rem;}
+.do strong{color:var(--ink);}
+
+.risk{background:var(--warn-bg); border:1px solid var(--warn); border-radius:6px;
+  padding:.8rem .95rem; margin:.9rem 0 0; font-size:.93rem; color:var(--muted);}
+.risk .cue{display:block; font-family:ui-monospace,Consolas,monospace;
+  font-size:.63rem; letter-spacing:.13em; text-transform:uppercase;
+  color:var(--warn); font-weight:700; margin-bottom:.3rem;}
+.risk strong{color:var(--ink);}
+
+details.qa{border:1px solid var(--edge); border-radius:6px; background:var(--surface);
+  box-shadow:var(--shadow); margin-top:.7rem;}
+details.qa summary{cursor:pointer; padding:.85rem 1rem; font-weight:600;
+  list-style:none; display:flex; gap:.7rem; align-items:flex-start; font-size:1rem;}
+details.qa summary::-webkit-details-marker{display:none;}
+details.qa summary::before{content:"?"; flex:0 0 1.35rem; height:1.35rem;
+  border-radius:3px; background:var(--accent); color:var(--surface); font-weight:700;
+  display:grid; place-items:center; font-size:.78rem; margin-top:.1rem;
+  font-family:ui-monospace,Consolas,monospace;}
+details.qa[open] summary{border-bottom:1px solid var(--rule);}
+details.qa .ans{padding:.9rem 1rem 1.05rem 3.05rem; color:var(--muted); font-size:.96rem;}
+details.qa .ans > * + *{margin-top:.7rem;}
+details.qa .ans p{margin:0; max-width:60ch;}
+details.qa .ans strong{color:var(--ink);}
+details.qa:focus-within{outline:2px solid var(--deep); outline-offset:2px;}
+
+code{font-family:ui-monospace,"Cascadia Code",Consolas,monospace; font-size:.86em;
+  background:var(--surface-2); border:1px solid var(--rule); border-radius:3px;
+  padding:.06em .32em; color:var(--deep);}
+.line code,.risk code{background:var(--surface);}
+footer{padding:2.4rem 0 0; color:var(--faint); font-size:.85rem; max-width:62ch;}
+footer p{margin:0;}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+</style>
+<div class="wrap">
+
+<header class="mast">
+  <p class="kicker">Group 18 · your lines only</p>
+  <h1>Victor<span class="who">Mesh Engineer — slide 1, slide 2, demo segment 5</span></h1>
+  <p class="scope">Everything in a bordered box is meant to be said more or less as
+  written. The italic sentences are the ones that carry a point — say those close to
+  verbatim; everything around them is yours to reword.</p>
+</header>
+
+<h2 class="band">Your three moments</h2>
+<div class="tw"><table>
+<thead><tr><th>When</th><th>What</th><th>Budget</th></tr></thead>
+<tbody>
+<tr><td>Slide 1</td><td>Your introduction — 5th of seven</td><td class="t">0:12</td></tr>
+<tr><td>Slide 2</td><td>"What it is" — you take the first half, Sade the second</td><td class="t">0:20</td></tr>
+<tr><td>Demo 5</td><td>The staff app: sign-in → dashboard → charts</td><td class="t">2:00</td></tr>
+<tr><td>Q&amp;A</td><td>Every Bluetooth question, whoever it is aimed at</td><td class="t">—</td></tr>
+</tbody></table></div>
+<div class="do">
+  <span class="cue">Also on you, off-mic</span>
+  You <strong>drive Phone 1 during Nabihah's segment</strong> (games, shop, settings), and
+  you <strong>drive the admin phone during Elijah's finale</strong>. In the finale you send
+  the Community Alert from the admin phone and then let the flare alarm ring on it. Know
+  those taps cold — you are the hands, not the voice, in both.
+</div>
+
+<h2 class="band">Slide 1 — your introduction</h2>
+<p class="lede">Fifth of seven, after Nabihah. Half-step forward, speak, half-step back.
+Do not walk.</p>
+<div class="line">
+  <span class="cue">Say — 12 seconds</span>
+  I'm Victor. I built the Bluetooth mesh — <em>the part that makes Hops work with no
+  internet at all.</em> Every message you see today travels on that layer.
+</div>
+<div class="do">
+  <span class="cue">Why this wording</span>
+  It claims the thing judges care about and hands them a reason to aim the hard technical
+  questions at you, which you want — you can answer them. Resist adding detail here.
+  Twelve seconds, then stop.
+</div>
+
+<h2 class="band">Slide 2 — "Safety That Works With No Signal"</h2>
+<p class="lede">You open this slide; Sade finishes it. The slide reveals one line per
+click — take the first two reveals, then hand over. Agree your handover word with Sade
+now; "<em>and that changes how it feels to use</em>" works.</p>
+<div class="line">
+  <span class="cue">Click 1, then say — 10 seconds</span>
+  Hops is a campus safety app that works with no internet, no mobile data, and no signal.
+  <span class="pause">[let it land]</span>
+</div>
+<div class="line">
+  <span class="cue">Click 2, then say — 10 seconds</span>
+  It does that because <em>the phones talk straight to each other over Bluetooth. There is
+  no server in the middle of a message</em> — nothing to be down, nothing to pay for, and
+  nothing between you and the person next to you.
+  <span class="pause">[hand to Sade]</span>
+</div>
+<div class="do">
+  <span class="cue">Do not say here</span>
+  No byte counts, no protocol names, no "advertisement packet". This slide is the thesis.
+  The detail is what Q&amp;A is for, and holding it back is what makes the answer land
+  later.
+</div>
+
+<h2 class="band">Demo segment 5 — the staff app</h2>
+<p class="lede">Two minutes. Thrishen drives the admin phone; you talk. Phone 2 is still
+in the room with Nabihah — do not send it away, Thrishen needs it next.</p>
+
+<div class="do">
+  <span class="cue">Before you speak</span>
+  Thrishen brings the <strong>admin-phone mirror window</strong> forward. It should already
+  be running from before the presentation started — this is not the moment to plug in a
+  cable.
+</div>
+
+<div class="line">
+  <span class="cue">1 · Opening, while the sign-in screen is up — 20s</span>
+  This is the staff app. <em>It is the same install — the same APK — just a second way
+  into it.</em> One codebase builds both, so the student app and the staff app can never
+  drift apart on the things they share, like how an alert is read off the radio.
+</div>
+
+<div class="do">
+  <span class="cue">Thrishen taps</span>
+  Sign in with the prepared admin account. <strong>It must already have been signed into
+  once today</strong> — see the pre-flight note.
+</div>
+
+<div class="line">
+  <span class="cue">2 · As the dashboard loads — 25s</span>
+  An admin signs in against the same accounts table as everyone else — there is just a
+  role on the row. <em>And there is no "become an admin" button anywhere in the student
+  app.</em> Admin accounts are created outside the app entirely, which means a student
+  cannot promote themselves no matter what they do on their own phone.
+</div>
+
+<div class="line">
+  <span class="cue">3 · Walking the dashboard — 35s</span>
+  Three groups here. <strong>Growth</strong> — total users, new in the last seven and
+  thirty days, how many have verified an email. <strong>Moderation</strong> — reports
+  resolved, bans in the last month, how many accounts are banned right now.
+  <strong>Activity</strong> — alerts sent, admin actions taken, how many admins there are.
+  And at the top, anything needing attention: open reports and flagged reporters.
+  <span class="pause">[point at the open-reports count]</span>
+  <em>That number is about to matter — Jocelyn's report from earlier is sitting in it.</em>
+</div>
+
+<div class="line">
+  <span class="cue">4 · The honest limit — 25s. Do not skip this one</span>
+  Now the part worth saying out loud, because it is on the screen anyway.
+  <em>This dashboard cannot tell you anything about messages, chats, or which features
+  people use — because none of that is on our server to report on.</em> It is not a missing
+  feature. It is the design: the data lives on the phones. We put that sentence on the
+  screen rather than leave a judge to assume nobody uses the app.
+</div>
+
+<div class="do">
+  <span class="cue">Thrishen taps</span>
+  <strong>Statistics &amp; reports</strong> → the charts screen.
+</div>
+
+<div class="line">
+  <span class="cue">5 · The charts — 30s</span>
+  Filterable: last twenty-four hours, seven days, thirty days, or a custom range.
+  <span class="pause">[Thrishen switches to 7 days — let the axis redraw]</span>
+  <em>These charts are drawn by hand, in code — there is no charting library in this
+  project.</em> That means they inherit whatever theme the user picked, including the dark
+  ones, instead of sitting in a white box in the middle of a dark screen. And it exports
+  to CSV, so the numbers can leave the app and be checked.
+</div>
+
+<div class="do">
+  <span class="cue">Hand over</span>
+  "<strong>Thrishen is going to take that open report and do something about it.</strong>"
+  Then step aside — he moves to the screen, you take the admin phone.
+</div>
+
+<div class="risk">
+  <span class="cue">If it says "Couldn't load stats — check your connection"</span>
+  That is <strong>almost never the network</strong>. It is an expired admin session, and
+  the fix is to sign out and back in — it happened this week and that fixed it. The app
+  now names the real cause instead of blaming wifi, so read what it actually says. Keep
+  talking while Thrishen re-signs in: the "no feature data on the server" point above
+  fills the gap perfectly and needs no screen.
+</div>
+
+<h2 class="band">Questions you own</h2>
+<p class="lede">You said on slide 1 that you built the mesh, so every Bluetooth question
+comes to you regardless of who it is addressed to. These are the five most likely, with
+answers you can defend.</p>
+
+<details class="qa"><summary>How does it actually work with no internet?</summary>
+<div class="ans">
+<p>Every phone running Hops is constantly broadcasting a short Bluetooth advertisement and
+listening for everyone else's. <strong>The message is the advertisement name itself</strong>
+— we put a short prefix and payload in the name a phone broadcasts, and every other phone
+reads it off the air passively. No pairing, no connection, no handshake.</p>
+<p>So an emergency flare is literally a phone renaming itself to
+<code>EMG:victor:fire</code> for a few seconds. Everything in range hears it.</p>
+<p>The one honest cost: <strong>that is also the phone's system Bluetooth name while it is
+sending</strong>, so nearby devices can see it, including ones with no Hops installed. We
+restore the real name immediately afterwards, and it is disclosed in our Terms.</p>
+</div></details>
+
+<details class="qa"><summary>What is the limit? How much can one message hold?</summary>
+<div class="ans">
+<p><strong>Twenty-six bytes.</strong> A classic Bluetooth advertisement packet is 31 bytes
+total. The name rides in the scan response, which costs 2 bytes of header, and most Android
+chipsets append a 3-byte transmit-power field whether you ask for it or not. 31 minus 2
+minus 3 is 26.</p>
+<p>That is the tightest constraint in the whole project, and it is why longer messages are
+split into numbered chunks and reassembled on the other side. It is also where our worst
+bugs came from: a feature that guessed its own limit instead of deriving it produced a
+27-byte name, the radio rejected the <em>entire</em> advertisement, and because that verdict
+arrives on an asynchronous callback the send looked like it succeeded. We now refuse an
+over-long name before it reaches the radio.</p>
+</div></details>
+
+<details class="qa"><summary>If there's no server, how far does an alert travel?</summary>
+<div class="ans">
+<p>Further than one phone, because <strong>every phone that hears a flare re-sends it
+once</strong>. A phone standing between the sender and someone further away becomes a
+stepping stone, so an alert crosses a building rather than a room.</p>
+<p>Once each, ever — keyed on the exact message. That is what stops it looping. There is
+deliberately <strong>no hop counter</strong> in the payload, because at 26 bytes there is
+no spare byte for one; the spread is bounded by how many devices hear it instead.</p>
+</div></details>
+
+<details class="qa"><summary>Can someone track a user by watching Bluetooth?</summary>
+<div class="ans">
+<p>No, and this is the part I would most like you to ask about. When a phone is idle it
+broadcasts a <strong>rotating code, not a name</strong> — derived from a secret that never
+leaves the device, mixed with a 15-minute time window, so it changes on its own with no
+coordination between phones.</p>
+<p>It is the same approach the Apple and Google COVID exposure-notification system used, for
+the same reason: so nobody can log broadcasts at fixed points around a campus and
+reconstruct somebody's day. Only a phone that already holds the same secret — exchanged
+once, in a direct chat — can recognise the code as a particular person.</p>
+<p>We pay for that, and it is worth admitting: a contact you have added but never chatted
+with shows on our radar as an unnamed dot, because their phone is not telling anyone who it
+is. We chose the anonymity.</p>
+</div></details>
+
+<details class="qa"><summary>Are the emergency alerts signed? Could someone fake one?</summary>
+<div class="ans">
+<p><strong>Signed by design, and not signed in this build — and I would rather tell you than
+have you find it.</strong> Every device generates an RSA keypair on sign-up; the private
+half never leaves the phone's secure storage.</p>
+<p>But an RSA-2048 signature is 256 bytes and the packet has 11 bytes free alongside the
+message. We tried sending it as chunks in the manufacturer-data field and the arithmetic
+does not work — one chunk needs 24 bytes of the 11 available, and splitting it finely enough
+would need 51 chunks against a hard ceiling of 8.</p>
+<p>So a flare currently goes out unsigned and shows on the receiver as unverified rather
+than confirmed. <strong>We chose an alert that arrives over one that is verifiable and never
+transmits</strong>, because the alternative was that attaching the signature took the whole
+advertisement off the air — which is exactly what it was doing until we found it this week.
+Admin Official Alerts are still checked against the admin directory before they are shown as
+official.</p>
+<p>The fix is real but it is a redesign, not a patch: move the signature onto a chunked name
+payload with its own prefix, the way our longer messages already work.</p>
+</div></details>
+
+<div class="risk">
+  <span class="cue">Two things not to claim, under any pressure</span>
+  <strong>Do not say the flare is signed</strong> — see above; say signed by design,
+  unsigned in this build, and why.
+  <br><br>
+  <strong>Do not say it works with the app fully closed.</strong> That is the last thing we
+  built, it is on a branch, and it is not in the build on these phones. If asked: "that is
+  the next piece of work and it is written but not merged." Backgrounded is fine and is what
+  you are demonstrating; force-closed is not.
+</div>
+
+<footer>
+  <p>Written against the code and the deck as they stand on 5 November 2026. The numbers in
+  the Q&amp;A answers — 31, 26, 24, 11, 51, 8 — are all real and checkable in
+  <code>hops_constants.dart</code>, which is worth knowing if someone asks you to show them.</p>
+</footer>
+</div>
+
+</body></html>
