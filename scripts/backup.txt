@@ -1,0 +1,22 @@
+step 1: open terminal (root path /Hops Project)
+C:\Projects\Hops_Project
+
+step 2: copy powershell script
+powershell -ExecutionPolicy Bypass -File .\scripts\backup-db.ps1
+
+step 3: press enter
+
+step 4: wait
+
+step 5: copy the session pooler and replace the password
+
+postgresql://postgres.eptafbbfmhgpksdntgrx:Hops_Group18@aws-0-eu-west-1.pooler.supabase.com:5432/postgres
+
+step 6: press enter
+
+to confirm the dump restore:
+
+powershell -ExecutionPolicy Bypass -File .\scripts\verify-backup.ps1
+
+to backup everything:
+powershell -ExecutionPolicy Bypass -File .\scripts\backup-everything.ps1 -Destination E:\ 
